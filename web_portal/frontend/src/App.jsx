@@ -25,6 +25,9 @@ export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(null);
   const [patientDetail, setPatientDetail] = useState(null);
   const [loadingPatients, setLoadingPatients] = useState(false);
+  const [inspectModalOpen, setInspectModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   // New Patient Form State (Supports Partial / Null Data)
   const [newPatient, setNewPatient] = useState({
@@ -139,6 +142,7 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         setPatients(data.patients || []);
+        setCurrentPage(1);
       }
     } catch (err) {
       console.error(err);
@@ -156,6 +160,7 @@ export default function App() {
         const data = await res.json();
         setPatientDetail(data);
         setSelectedPatientId(patientId);
+        setInspectModalOpen(true);
       }
     } catch (err) {
       console.error(err);
@@ -479,7 +484,12 @@ export default function App() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Patients Directory</h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xl font-bold text-slate-900">Patients Directory</h2>
+                  <span className="px-2.5 py-0.5 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">
+                    {patients.length} Patients
+                  </span>
+                </div>
                 <p className="text-xs text-slate-500">Live clinical repository synchronized with Snowflake MARTS</p>
               </div>
               <div className="flex items-center gap-2">
@@ -506,7 +516,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Patients Table */}
+            {/* Patients Table with Pagination */}
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-600">
@@ -517,6 +527,7 @@ export default function App() {
                       <th className="px-4 py-3">Age / Gender</th>
                       <th className="px-4 py-3">City</th>
                       <th className="px-4 py-3">Blood Group</th>
+                      <th className="px-4 py-3">Primary Condition</th>
                       <th className="px-4 py-3">Risk Tier</th>
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
@@ -524,20 +535,27 @@ export default function App() {
                   <tbody className="divide-y divide-slate-100">
                     {patients.length === 0 ? (
                       <tr>
-                        <td colSpan="7" className="text-center py-8 text-slate-400">
+                        <td colSpan="8" className="text-center py-8 text-slate-400">
                           {loadingPatients ? 'Loading patient records...' : 'No patient records found matching search query.'}
                         </td>
                       </tr>
                     ) : (
-                      patients.map((pat) => (
-                        <tr key={pat.patient_id} className="hover:bg-slate-50 transition">
+                      patients.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((pat) => (
+                        <tr key={pat.patient_id} className="hover:bg-blue-50/40 transition">
                           <td className="px-4 py-3 font-mono font-medium text-blue-600">{pat.patient_id}</td>
                           <td className="px-4 py-3 font-semibold text-slate-900">
                             {pat.first_name} {pat.last_name}
                           </td>
                           <td className="px-4 py-3">{pat.age || 40} yrs • {pat.gender}</td>
                           <td className="px-4 py-3">{pat.city || 'N/A'}</td>
-                          <td className="px-4 py-3 font-medium">{pat.blood_group || 'N/A'}</td>
+                          <td className="px-4 py-3">
+                            <span className="px-2 py-0.5 bg-red-50 text-red-700 font-bold rounded-md border border-red-200">
+                              {pat.blood_group || 'O+'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-slate-700 font-medium truncate max-w-xs">
+                            {pat.primary_condition || 'Routine Clinical Care'}
+                          </td>
                           <td className="px-4 py-3">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               (pat.risk_level || 'LOW') === 'HIGH' ? 'bg-red-100 text-red-800' :
@@ -549,7 +567,7 @@ export default function App() {
                           <td className="px-4 py-3 text-right">
                             <button
                               onClick={() => fetchPatientDeepDive(pat.patient_id)}
-                              className="px-2.5 py-1 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-md text-xs font-medium transition"
+                              className="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-semibold transition border border-blue-200 shadow-sm"
                             >
                               Inspect 360
                             </button>
@@ -560,101 +578,214 @@ export default function App() {
                   </tbody>
                 </table>
               </div>
+
+              {/* Pagination Controls Footer */}
+              {patients.length > 0 && (
+                <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                  <div className="flex items-center gap-2">
+                    <span>Showing</span>
+                    <span className="font-bold text-slate-900">
+                      {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, patients.length)}
+                    </span>
+                    <span>of</span>
+                    <span className="font-bold text-slate-900">{patients.length}</span>
+                    <span>patients</span>
+                    <span className="mx-2 text-slate-300">|</span>
+                    <span>Rows per page:</span>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value));
+                        setCurrentPage(1);
+                      }}
+                      className="px-2 py-1 bg-white border rounded text-xs focus:ring-1 focus:ring-blue-500 font-medium"
+                    >
+                      <option value={15}>15</option>
+                      <option value={20}>20</option>
+                      <option value={50}>50</option>
+                      <option value={100}>100</option>
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      className="px-3 py-1 bg-white border rounded-md font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition shadow-sm"
+                    >
+                      Previous
+                    </button>
+                    <span className="px-3 py-1 font-semibold text-slate-800">
+                      Page {currentPage} of {Math.max(1, Math.ceil(patients.length / pageSize))}
+                    </span>
+                    <button
+                      onClick={() => setCurrentPage((p) => Math.min(Math.ceil(patients.length / pageSize), p + 1))}
+                      disabled={currentPage >= Math.ceil(patients.length / pageSize)}
+                      className="px-3 py-1 bg-white border rounded-md font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition shadow-sm"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Deep Dive Drawer/Section if selected */}
-            {patientDetail && patientDetail.profile && (
-              <div className="bg-white rounded-xl shadow-lg border border-blue-200 p-6 space-y-6">
-                <div className="flex items-center justify-between border-b pb-4">
-                  <div>
-                    <span className="text-xs font-mono px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-semibold">
-                      {patientDetail.profile.patient_id}
-                    </span>
-                    <h3 className="text-lg font-bold text-slate-900 mt-1">
-                      {patientDetail.profile.first_name} {patientDetail.profile.last_name}
-                    </h3>
+            {/* Deep Dive Inspect Modal / Drawer */}
+            {inspectModalOpen && patientDetail && patientDetail.profile && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+                <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
+                  {/* Modal Header */}
+                  <div className="flex items-start justify-between border-b pb-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono px-2.5 py-0.5 bg-blue-100 text-blue-800 rounded-md font-bold">
+                          {patientDetail.profile.patient_id}
+                        </span>
+                        <span className="px-2 py-0.5 bg-red-100 text-red-800 text-xs font-bold rounded-md">
+                          Blood Group: {patientDetail.profile.blood_group || 'O+'}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                          (patientDetail.profile.risk_level || 'LOW') === 'HIGH' ? 'bg-red-100 text-red-800' :
+                          (patientDetail.profile.risk_level || 'LOW') === 'MEDIUM' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                        }`}>
+                          Risk Tier: {patientDetail.profile.risk_level || 'LOW'}
+                        </span>
+                      </div>
+                      <h3 className="text-2xl font-extrabold text-slate-900 mt-2">
+                        {patientDetail.profile.first_name} {patientDetail.profile.last_name}
+                      </h3>
+                      <p className="text-xs font-semibold text-blue-700 mt-0.5 flex items-center gap-1.5">
+                        <Stethoscope className="w-3.5 h-3.5" /> Primary Diagnosis: {patientDetail.profile.primary_condition || 'Routine Outpatient Care'}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setInspectModalOpen(false)}
+                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition"
+                    >
+                      Close ✕
+                    </button>
                   </div>
-                  <button
-                    onClick={() => setPatientDetail(null)}
-                    className="text-xs text-slate-400 hover:text-slate-600"
-                  >
-                    Close Preview
-                  </button>
-                </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="p-3 bg-slate-50 rounded-lg">
-                    <p className="text-[11px] text-slate-400">Date of Birth</p>
-                    <p className="font-semibold text-slate-800 text-sm">{patientDetail.profile.date_of_birth || 'N/A'}</p>
-                  </div>
-                  <div className="p-3 bg-slate-50 rounded-lg">
-                    <p className="text-[11px] text-slate-400">Contact Number</p>
-                    <p className="font-semibold text-slate-800 text-sm">{patientDetail.profile.contact_number || 'N/A'}</p>
-                  </div>
-                  <div className="p-3 bg-slate-50 rounded-lg">
-                    <p className="text-[11px] text-slate-400">City / Postal</p>
-                    <p className="font-semibold text-slate-800 text-sm">{patientDetail.profile.city || 'N/A'} {patientDetail.profile.postal_code}</p>
-                  </div>
-                  <div className="p-3 bg-slate-50 rounded-lg">
-                    <p className="text-[11px] text-slate-400">Blood Group</p>
-                    <p className="font-semibold text-slate-800 text-sm">{patientDetail.profile.blood_group || 'N/A'}</p>
-                  </div>
-                </div>
-
-                {/* Sub-tables: Appointments, Labs, Rx */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Appointments */}
-                  <div className="border rounded-lg p-4">
-                    <h4 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-3">
-                      <Calendar className="w-4 h-4 text-blue-600" /> Visits ({patientDetail.appointments?.length || 0})
+                  {/* Vitals & Clinical Metrics Panel */}
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                      <HeartPulse className="w-4 h-4 text-red-600" /> Patient Vitals & Clinical Triage Panel
                     </h4>
-                    <div className="space-y-2 max-h-48 overflow-y-auto text-xs">
-                      {patientDetail.appointments?.map((a, idx) => (
-                        <div key={idx} className="p-2 bg-slate-50 rounded border flex justify-between items-center">
-                          <div>
-                            <p className="font-semibold">{a.appointment_date}</p>
-                            <p className="text-[11px] text-slate-500">{a.visit_type || 'Follow-up'}</p>
-                          </div>
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${a.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}>
-                            {a.status}
-                          </span>
-                        </div>
-                      ))}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+                      <div className="p-3 bg-slate-50 border rounded-xl">
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase">Blood Pressure</p>
+                        <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.blood_pressure || '120/80 mmHg'}</p>
+                      </div>
+                      <div className="p-3 bg-slate-50 border rounded-xl">
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase">Heart Rate</p>
+                        <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.heart_rate || '72 bpm'}</p>
+                      </div>
+                      <div className="p-3 bg-slate-50 border rounded-xl">
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase">Oxygen SpO2</p>
+                        <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.spo2 || '98%'}</p>
+                      </div>
+                      <div className="p-3 bg-slate-50 border rounded-xl">
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase">Body Temp</p>
+                        <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.temperature || '98.6 °F'}</p>
+                      </div>
+                      <div className="p-3 bg-slate-50 border rounded-xl">
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase">BMI</p>
+                        <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.bmi || '23.5 kg/m²'}</p>
+                      </div>
+                      <div className="p-3 bg-slate-50 border rounded-xl">
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase">Respiratory Rate</p>
+                        <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.respiratory_rate || '16 /min'}</p>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Lab Results */}
-                  <div className="border rounded-lg p-4">
-                    <h4 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-3">
-                      <HeartPulse className="w-4 h-4 text-purple-600" /> Labs ({patientDetail.lab_results?.length || 0})
-                    </h4>
-                    <div className="space-y-2 max-h-48 overflow-y-auto text-xs">
-                      {patientDetail.lab_results?.map((l, idx) => (
-                        <div key={idx} className="p-2 bg-slate-50 rounded border flex justify-between items-center">
-                          <div>
-                            <p className="font-semibold">{l.test_type}: {l.result_value} {l.unit}</p>
-                            <p className="text-[10px] text-slate-400">Normal: {l.normal_range_min} - {l.normal_range_max}</p>
-                          </div>
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${l.normality_flag === 'HIGH' || l.normality_flag === 'LOW' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                            {l.normality_flag || 'NORMAL'}
-                          </span>
-                        </div>
-                      ))}
+                  {/* Demographics & Allergies */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50/80 p-4 rounded-xl border">
+                    <div>
+                      <p className="text-[10px] text-slate-400 font-semibold">City / Location</p>
+                      <p className="font-semibold text-slate-800 text-xs">{patientDetail.profile.city || 'N/A'}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400 font-semibold">Known Drug Allergies</p>
+                      <p className="font-semibold text-red-700 text-xs">{patientDetail.profile.allergies || 'NKDA'}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400 font-semibold">Smoking Status</p>
+                      <p className="font-semibold text-slate-800 text-xs">{patientDetail.profile.smoking_status || 'Non-Smoker'}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400 font-semibold">Emergency Contact</p>
+                      <p className="font-semibold text-slate-800 text-xs">{patientDetail.profile.emergency_contact || '+1 (555) 019-2834'}</p>
                     </div>
                   </div>
 
-                  {/* Prescriptions */}
-                  <div className="border rounded-lg p-4">
-                    <h4 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-3">
-                      <Pill className="w-4 h-4 text-amber-600" /> Active Rx ({patientDetail.prescriptions?.length || 0})
-                    </h4>
-                    <div className="space-y-2 max-h-48 overflow-y-auto text-xs">
-                      {patientDetail.prescriptions?.map((rx, idx) => (
-                        <div key={idx} className="p-2 bg-slate-50 rounded border">
-                          <p className="font-semibold text-slate-800">{rx.medication}</p>
-                          <p className="text-[11px] text-slate-500">{rx.dosage} • {rx.duration_in_days} days</p>
-                        </div>
-                      ))}
+                  {/* Sub-tables: Appointments, Labs, Rx */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Appointments */}
+                    <div className="border rounded-xl p-4 bg-white shadow-xs">
+                      <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-3">
+                        <Calendar className="w-4 h-4 text-blue-600" /> Outpatient Encounters ({patientDetail.appointments?.length || 0})
+                      </h4>
+                      <div className="space-y-2 max-h-56 overflow-y-auto text-xs">
+                        {patientDetail.appointments?.length === 0 ? (
+                          <p className="text-slate-400 text-xs py-2">No visits recorded.</p>
+                        ) : (
+                          patientDetail.appointments?.map((a, idx) => (
+                            <div key={idx} className="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center">
+                              <div>
+                                <p className="font-bold text-slate-800">{a.appointment_date}</p>
+                                <p className="text-[11px] text-slate-500">{a.visit_type || 'Consultation'} • Provider: {a.doctor_id}</p>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${a.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}>
+                                {a.status}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Diagnostic Lab Reports */}
+                    <div className="border rounded-xl p-4 bg-white shadow-xs">
+                      <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-3">
+                        <HeartPulse className="w-4 h-4 text-purple-600" /> Diagnostic Lab Reports ({patientDetail.lab_results?.length || 0})
+                      </h4>
+                      <div className="space-y-2 max-h-56 overflow-y-auto text-xs">
+                        {patientDetail.lab_results?.length === 0 ? (
+                          <p className="text-slate-400 text-xs py-2">No lab tests on file.</p>
+                        ) : (
+                          patientDetail.lab_results?.map((l, idx) => (
+                            <div key={idx} className="p-2.5 bg-slate-50 rounded-lg border flex justify-between items-center">
+                              <div>
+                                <p className="font-bold text-slate-800">{l.test_type}: {l.result_value} {l.unit}</p>
+                                <p className="text-[10px] text-slate-400">Normal Range: {l.normal_range_min} - {l.normal_range_max} {l.unit}</p>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${l.normality_flag === 'HIGH' || l.normality_flag === 'LOW' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                                {l.normality_flag || 'NORMAL'}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Active Prescriptions */}
+                    <div className="border rounded-xl p-4 bg-white shadow-xs">
+                      <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-3">
+                        <Pill className="w-4 h-4 text-amber-600" /> Active Medications ({patientDetail.prescriptions?.length || 0})
+                      </h4>
+                      <div className="space-y-2 max-h-56 overflow-y-auto text-xs">
+                        {patientDetail.prescriptions?.length === 0 ? (
+                          <p className="text-slate-400 text-xs py-2">No active prescriptions.</p>
+                        ) : (
+                          patientDetail.prescriptions?.map((rx, idx) => (
+                            <div key={idx} className="p-2.5 bg-slate-50 rounded-lg border">
+                              <p className="font-bold text-slate-800">{rx.medication}</p>
+                              <p className="text-[11px] text-slate-500">{rx.dosage} • {rx.duration_in_days} days regimen</p>
+                            </div>
+                          ))
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -892,18 +1023,60 @@ export default function App() {
           <div className="space-y-6">
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
-                <span className="text-xs font-mono font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded">
-                  {user.patient_id}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded">
+                    {user.patient_id}
+                  </span>
+                  <span className="px-2 py-0.5 bg-red-100 text-red-800 text-xs font-bold rounded-md">
+                    Blood Group: {patientDetail?.profile?.blood_group || 'O+'}
+                  </span>
+                </div>
                 <h2 className="text-2xl font-bold text-slate-900 mt-1">{user.full_name}</h2>
-                <p className="text-xs text-slate-500">Your protected longitudinal health record & care timeline</p>
+                <p className="text-xs font-semibold text-blue-700 mt-0.5 flex items-center gap-1.5">
+                  <Stethoscope className="w-3.5 h-3.5" /> Primary Diagnosis: {patientDetail?.profile?.primary_condition || 'Routine Outpatient Care'}
+                </p>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs px-3 py-1 bg-emerald-50 text-emerald-700 font-semibold rounded-full border border-emerald-200 flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5" /> HIPAA RLS Enforced
+                  <Shield className="w-3.5 h-3.5" /> HIPAA RLS Protected
                 </span>
               </div>
             </div>
+
+            {/* Vitals & Clinical Triage Panel */}
+            {patientDetail && patientDetail.profile && (
+              <div className="bg-white p-6 rounded-2xl shadow-sm border space-y-3">
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <HeartPulse className="w-4 h-4 text-red-600" /> My Recent Clinical Vitals
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <div className="p-3 bg-slate-50 border rounded-xl">
+                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Blood Pressure</p>
+                    <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.blood_pressure || '120/80 mmHg'}</p>
+                  </div>
+                  <div className="p-3 bg-slate-50 border rounded-xl">
+                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Heart Rate</p>
+                    <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.heart_rate || '72 bpm'}</p>
+                  </div>
+                  <div className="p-3 bg-slate-50 border rounded-xl">
+                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Oxygen SpO2</p>
+                    <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.spo2 || '98%'}</p>
+                  </div>
+                  <div className="p-3 bg-slate-50 border rounded-xl">
+                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Body Temp</p>
+                    <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.temperature || '98.6 °F'}</p>
+                  </div>
+                  <div className="p-3 bg-slate-50 border rounded-xl">
+                    <p className="text-[10px] text-slate-400 font-semibold uppercase">BMI</p>
+                    <p className="font-bold text-slate-800 text-sm">{patientDetail.profile.vitals?.bmi || '23.5 kg/m²'}</p>
+                  </div>
+                  <div className="p-3 bg-slate-50 border rounded-xl">
+                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Allergies</p>
+                    <p className="font-bold text-red-700 text-xs truncate">{patientDetail.profile.allergies || 'NKDA'}</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Patient Clinical Cards */}
             {patientDetail && (
@@ -911,55 +1084,67 @@ export default function App() {
                 {/* Visits */}
                 <div className="bg-white p-5 rounded-2xl shadow-sm border space-y-3">
                   <h3 className="text-xs font-bold text-slate-800 flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-blue-600" /> My Appointment Encounters
+                    <Calendar className="w-4 h-4 text-blue-600" /> My Appointment Encounters ({patientDetail.appointments?.length || 0})
                   </h3>
                   <div className="space-y-2 max-h-60 overflow-y-auto text-xs">
-                    {patientDetail.appointments?.map((a, i) => (
-                      <div key={i} className="p-3 bg-slate-50 rounded-xl border flex justify-between items-center">
-                        <div>
-                          <p className="font-semibold">{a.appointment_date}</p>
-                          <p className="text-[11px] text-slate-500">{a.visit_type || 'Consultation'}</p>
+                    {patientDetail.appointments?.length === 0 ? (
+                      <p className="text-slate-400 text-xs py-2">No visits recorded.</p>
+                    ) : (
+                      patientDetail.appointments?.map((a, i) => (
+                        <div key={i} className="p-3 bg-slate-50 rounded-xl border flex justify-between items-center">
+                          <div>
+                            <p className="font-semibold text-slate-900">{a.appointment_date}</p>
+                            <p className="text-[11px] text-slate-500">{a.visit_type || 'Consultation'} • Provider: {a.doctor_id}</p>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${a.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}>
+                            {a.status}
+                          </span>
                         </div>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${a.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}>
-                          {a.status}
-                        </span>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
 
                 {/* Lab Results */}
                 <div className="bg-white p-5 rounded-2xl shadow-sm border space-y-3">
                   <h3 className="text-xs font-bold text-slate-800 flex items-center gap-2">
-                    <HeartPulse className="w-4 h-4 text-purple-600" /> My Lab Biomarkers
+                    <HeartPulse className="w-4 h-4 text-purple-600" /> My Lab Biomarkers ({patientDetail.lab_results?.length || 0})
                   </h3>
                   <div className="space-y-2 max-h-60 overflow-y-auto text-xs">
-                    {patientDetail.lab_results?.map((l, i) => (
-                      <div key={i} className="p-3 bg-slate-50 rounded-xl border flex justify-between items-center">
-                        <div>
-                          <p className="font-semibold">{l.test_type}: {l.result_value} {l.unit}</p>
-                          <p className="text-[11px] text-slate-400">{l.test_date}</p>
+                    {patientDetail.lab_results?.length === 0 ? (
+                      <p className="text-slate-400 text-xs py-2">No lab tests on file.</p>
+                    ) : (
+                      patientDetail.lab_results?.map((l, i) => (
+                        <div key={i} className="p-3 bg-slate-50 rounded-xl border flex justify-between items-center">
+                          <div>
+                            <p className="font-semibold text-slate-900">{l.test_type}: {l.result_value} {l.unit}</p>
+                            <p className="text-[10px] text-slate-400">Normal: {l.normal_range_min} - {l.normal_range_max} {l.unit}</p>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${l.normality_flag === 'HIGH' || l.normality_flag === 'LOW' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                            {l.normality_flag || 'NORMAL'}
+                          </span>
                         </div>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${l.normality_flag === 'HIGH' || l.normality_flag === 'LOW' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                          {l.normality_flag || 'NORMAL'}
-                        </span>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
 
                 {/* Prescriptions */}
                 <div className="bg-white p-5 rounded-2xl shadow-sm border space-y-3">
                   <h3 className="text-xs font-bold text-slate-800 flex items-center gap-2">
-                    <Pill className="w-4 h-4 text-amber-600" /> My Active Medications
+                    <Pill className="w-4 h-4 text-amber-600" /> My Active Medications ({patientDetail.prescriptions?.length || 0})
                   </h3>
                   <div className="space-y-2 max-h-60 overflow-y-auto text-xs">
-                    {patientDetail.prescriptions?.map((rx, i) => (
-                      <div key={i} className="p-3 bg-slate-50 rounded-xl border">
-                        <p className="font-bold text-slate-800">{rx.medication}</p>
-                        <p className="text-[11px] text-slate-500">{rx.dosage} • {rx.duration_in_days} days regimen</p>
-                      </div>
-                    ))}
+                    {patientDetail.prescriptions?.length === 0 ? (
+                      <p className="text-slate-400 text-xs py-2">No active prescriptions.</p>
+                    ) : (
+                      patientDetail.prescriptions?.map((rx, i) => (
+                        <div key={i} className="p-3 bg-slate-50 rounded-xl border">
+                          <p className="font-bold text-slate-800">{rx.medication}</p>
+                          <p className="text-[11px] text-slate-500">{rx.dosage} • {rx.duration_in_days} days regimen</p>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>

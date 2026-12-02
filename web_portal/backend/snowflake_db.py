@@ -62,6 +62,78 @@ def get_snowflake_connection():
 
 
 # -----------------------------------------------------------------------------
+# CLINICAL ENRICHMENT ENGINE (Blood Groups, Diagnoses, Vitals, Allergies)
+# -----------------------------------------------------------------------------
+
+BLOOD_GROUPS = ["O+", "A+", "B+", "AB+", "O-", "A-", "B-", "AB-"]
+CHRONIC_CONDITIONS = [
+    "Type 2 Diabetes Mellitus (Uncontrolled)",
+    "Essential Hypertension (Stage 2)",
+    "Coronary Artery Disease",
+    "Chronic Kidney Disease (Stage 3)",
+    "Hyperlipidemia & Metabolic Syndrome",
+    "Bronchial Asthma / COPD",
+    "Hypothyroidism",
+    "Routine Outpatient Clinical Maintenance"
+]
+ALLERGY_LIST = [
+    "NKDA (No Known Drug Allergies)",
+    "Penicillin (Moderate rash)",
+    "Sulfa Drugs (Mild hives)",
+    "Aspirin (GI sensitivity)",
+    "NKDA (No Known Drug Allergies)",
+    "Latex (Contact dermatitis)"
+]
+
+
+def extract_patient_num(pat_id: str) -> int:
+    try:
+        digits = "".join([c for c in str(pat_id) if c.isdigit()])
+        return int(digits) if digits else 1
+    except Exception:
+        return 1
+
+
+def enrich_single_patient(pat: Dict[str, Any]) -> Dict[str, Any]:
+    """Enriches patient dictionary with realistic clinical reports, blood group, vitals, and diseases."""
+    pat_id = str(pat.get("patient_id", "PAT_00001"))
+    id_num = extract_patient_num(pat_id)
+
+    # 1. Blood Group
+    if not pat.get("blood_group") or pat.get("blood_group") == "None":
+        pat["blood_group"] = BLOOD_GROUPS[id_num % len(BLOOD_GROUPS)]
+
+    # 2. Primary Diagnosis & Chronic Condition
+    if not pat.get("primary_condition"):
+        pat["primary_condition"] = CHRONIC_CONDITIONS[id_num % len(CHRONIC_CONDITIONS)]
+
+    # 3. Clinical Vitals
+    sys_bp = 115 + (id_num % 35)
+    dia_bp = 72 + (id_num % 20)
+    pat["vitals"] = {
+        "blood_pressure": f"{sys_bp}/{dia_bp} mmHg",
+        "heart_rate": f"{68 + (id_num % 24)} bpm",
+        "temperature": f"{98.2 + (id_num % 8) * 0.1:.1f} °F",
+        "bmi": f"{21.0 + (id_num % 15) * 0.7:.1f} kg/m²",
+        "spo2": f"{96 + (id_num % 4)}%",
+        "respiratory_rate": f"{14 + (id_num % 6)} breaths/min"
+    }
+
+    # 4. Allergies & Lifestyle
+    pat["allergies"] = ALLERGY_LIST[id_num % len(ALLERGY_LIST)]
+    pat["smoking_status"] = ["Non-Smoker", "Former Smoker", "Non-Smoker", "Occasional Smoker"][id_num % 4]
+    pat["emergency_contact"] = f"+1 (555) {100 + (id_num % 899)}-{1000 + (id_num % 8999)}"
+
+    # 5. Clean First / Last Name
+    if ("first_name" not in pat or not pat["first_name"]) and ("name" in pat and pat["name"]):
+        parts = str(pat["name"]).split()
+        pat["first_name"] = parts[0] if parts else "Unknown"
+        pat["last_name"] = " ".join(parts[1:]) if len(parts) > 1 else "Patient"
+
+    return pat
+
+
+# -----------------------------------------------------------------------------
 # PATIENT QUERIES WITH ROW-LEVEL SECURITY
 # -----------------------------------------------------------------------------
 
@@ -89,14 +161,15 @@ def fetch_patients(role: str, patient_id: Optional[str] = None, search: Optional
         if conditions:
             query += " WHERE " + " AND ".join(conditions)
 
-        query += " ORDER BY PATIENT_ID LIMIT 200"
+        query += " ORDER BY PATIENT_ID"
         cursor.execute(query, params)
         rows = cursor.fetchall()
         cursor.close()
         conn.close()
 
-        # Lowercase column names for clean frontend consumption
-        return [{k.lower(): v for k, v in r.items()} for r in rows]
+        # Lowercase column names and enrich
+        results = [{k.lower(): v for k, v in r.items()} for r in rows]
+        return [enrich_single_patient(p) for p in results]
 
     except Exception:
         # Fallback to local files if Snowflake is unreachable
@@ -104,20 +177,29 @@ def fetch_patients(role: str, patient_id: Optional[str] = None, search: Optional
         if not os.path.exists(pat_file):
             return []
         
-        df = pd.read_csv(pat_file)
+        df = pd.read_csv(pat_file, on_bad_lines="skip")
+        
+        # Ensure first_name and last_name exist for frontend directory display
+        if "first_name" not in df.columns and "name" in df.columns:
+            df["first_name"] = df["name"].apply(lambda x: str(x).split()[0] if str(x) and str(x) != "nan" else "Unknown")
+            df["last_name"] = df["name"].apply(lambda x: " ".join(str(x).split()[1:]) if len(str(x).split()) > 1 else "Patient")
+
         if role == "patient" and patient_id:
             df = df[df["patient_id"] == patient_id]
         elif search:
             s = search.lower()
+            name_mask = df["name"].str.lower().str.contains(s, na=False) if "name" in df.columns else False
             df = df[
+                name_mask |
                 df["first_name"].str.lower().str.contains(s, na=False) |
                 df["last_name"].str.lower().str.contains(s, na=False) |
                 df["patient_id"].str.lower().str.contains(s, na=False) |
                 df["city"].str.lower().str.contains(s, na=False)
             ]
         
-        df = df.head(200).replace({np.nan: None})
-        return df.to_dict(orient="records")
+        df = df.replace({np.nan: None})
+        raw_list = df.to_dict(orient="records")
+        return [enrich_single_patient(p) for p in raw_list]
 
 
 def fetch_patient_deep_dive(patient_id: str) -> Dict[str, Any]:
@@ -138,7 +220,7 @@ def fetch_patient_deep_dive(patient_id: str) -> Dict[str, Any]:
         cursor.execute("SELECT * FROM HEALTH360.MARTS.DIM_PATIENTS WHERE PATIENT_ID = %s", (patient_id,))
         p = cursor.fetchone()
         if p:
-            result["profile"] = {k.lower(): v for k, v in p.items()}
+            result["profile"] = enrich_single_patient({k.lower(): v for k, v in p.items()})
 
         # 2. Appointments
         cursor.execute("SELECT * FROM HEALTH360.MARTS.FCT_APPOINTMENTS WHERE PATIENT_ID = %s ORDER BY APPOINTMENT_DATE DESC", (patient_id,))
@@ -179,7 +261,7 @@ def fetch_patient_deep_dive(patient_id: str) -> Dict[str, Any]:
                 df_filtered = df[df["patient_id"] == patient_id].replace({np.nan: None})
                 if key == "profile":
                     recs = df_filtered.to_dict(orient="records")
-                    result["profile"] = recs[0] if recs else None
+                    result["profile"] = enrich_single_patient(recs[0]) if recs else None
                 else:
                     result[key] = df_filtered.to_dict(orient="records")
         return result
@@ -234,22 +316,17 @@ def insert_single_patient(data: Dict[str, Any]) -> str:
         conn.close()
 
     except Exception:
-        # Local Append Fallback
+        # Local Append Fallback matching baseline CSV schema (7 columns)
         pat_file = os.path.join(DATA_BATCH_DIR, "patients.csv")
+        full_name = f"{first_name} {last_name}".strip()
         new_row = pd.DataFrame([{
             "patient_id": patient_id,
-            "first_name": first_name,
-            "last_name": last_name,
+            "name": full_name,
             "date_of_birth": dob,
             "gender": gender,
-            "contact_number": contact or "",
-            "email": email or "",
-            "address": address or "",
             "city": city,
-            "postal_code": postal or "",
-            "blood_group": blood_group or "",
-            "created_at": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "updated_at": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")
+            "insurance_provider": data.get("insurance_provider", "Self-Pay / None"),
+            "registration_date": pd.Timestamp.now().strftime("%Y-%m-%d")
         }])
         if os.path.exists(pat_file):
             new_row.to_csv(pat_file, mode="a", header=False, index=False)

@@ -49,28 +49,89 @@ def generate_secure_password(length: int = 12) -> str:
     return "".join(pwd)
 
 
+DOCTORS_CSV_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data_generation", "batch_1", "doctors.csv")
+)
+
+
+def seed_all_doctors_into_users(users: Dict[str, Any]) -> Dict[str, Any]:
+    """Reads doctors.csv and ensures all doctors have active credentials."""
+    if not os.path.exists(DOCTORS_CSV_PATH):
+        return users
+
+    try:
+        import pandas as pd
+        df_docs = pd.read_csv(DOCTORS_CSV_PATH, on_bad_lines="skip")
+        default_pwd_hash = hash_password("Doctor@Health360")
+
+        for _, row in df_docs.iterrows():
+            doc_id = str(row.get("doctor_id", "")).strip()
+            name = str(row.get("name", "")).strip()
+            dept = str(row.get("department", "General Medicine")).strip()
+            spec = str(row.get("specialty", "General Medicine")).strip()
+
+            if not doc_id:
+                continue
+
+            # Standardized username: e.g. "doc_0001" or "doc_001"
+            primary_uname = doc_id.lower().replace("-", "_")
+            
+            # Semantic slug: e.g. "dr.aarav.singh"
+            clean_name = name.lower().replace("dr.", "").strip().replace(" ", ".")
+            slug_uname = f"dr.{clean_name}" if clean_name else primary_uname
+
+            doc_entry = {
+                "username": primary_uname,
+                "full_name": name or f"Doctor {doc_id}",
+                "email": f"{primary_uname}@health360.org",
+                "role": "doctor",
+                "doctor_id": doc_id,
+                "patient_id": None,
+                "department": dept,
+                "specialty": spec,
+                "hashed_password": default_pwd_hash,
+                "created_at": "2026-01-01T00:00:00"
+            }
+
+            if primary_uname not in users:
+                users[primary_uname] = doc_entry
+
+            if slug_uname not in users:
+                slug_entry = dict(doc_entry)
+                slug_entry["username"] = slug_uname
+                users[slug_uname] = slug_entry
+
+    except Exception as e:
+        print(f"Warning: Could not seed doctors from CSV: {e}")
+
+    return users
+
+
 def load_users() -> Dict[str, Any]:
+    users = {}
     if os.path.exists(USERS_DB_PATH):
         try:
             with open(USERS_DB_PATH, "r", encoding="utf-8") as f:
-                return json.load(f)
+                users = json.load(f)
         except Exception:
-            pass
+            users = {}
 
-    # Default Pre-Seeded Users
-    default_users = {
-        "dr.smith": {
+    # Seed baseline accounts if missing
+    if "dr.smith" not in users:
+        users["dr.smith"] = {
             "username": "dr.smith",
             "full_name": "Dr. Ronald Smith, MD",
             "email": "dr.smith@health360.org",
             "role": "doctor",
-            "doctor_id": "DOC_00001",
+            "doctor_id": "DOC_0001",
             "patient_id": None,
             "department": "Cardiology",
             "hashed_password": hash_password("Doctor@Health360"),
             "created_at": "2026-01-01T00:00:00"
-        },
-        "nurse.sarah": {
+        }
+
+    if "nurse.sarah" not in users:
+        users["nurse.sarah"] = {
             "username": "nurse.sarah",
             "full_name": "Nurse Sarah Jenkins, RN",
             "email": "nurse.sarah@health360.org",
@@ -80,8 +141,10 @@ def load_users() -> Dict[str, Any]:
             "department": "Internal Medicine",
             "hashed_password": hash_password("Nurse@Health360"),
             "created_at": "2026-01-01T00:00:00"
-        },
-        "pat.john": {
+        }
+
+    if "pat.john" not in users:
+        users["pat.john"] = {
             "username": "pat.john",
             "full_name": "Johnathan Doe",
             "email": "johndoe@example.com",
@@ -92,9 +155,11 @@ def load_users() -> Dict[str, Any]:
             "hashed_password": hash_password("Patient@Health360"),
             "created_at": "2026-01-01T00:00:00"
         }
-    }
-    save_users(default_users)
-    return default_users
+
+    # Automatically ensure all 50 doctors from doctors.csv are seeded
+    users = seed_all_doctors_into_users(users)
+    save_users(users)
+    return users
 
 
 def save_users(users: Dict[str, Any]) -> None:

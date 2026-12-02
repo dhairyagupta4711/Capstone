@@ -91,11 +91,11 @@ def load_data():
         # Fallback to local CSV files generated in data_generation/batch_1
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data_generation", "batch_1"))
         
-        df_patients_raw = pd.read_csv(os.path.join(base_dir, "patients.csv"))
-        df_doctors_raw = pd.read_csv(os.path.join(base_dir, "doctors.csv"))
-        df_appts_raw = pd.read_csv(os.path.join(base_dir, "appointments.csv"))
-        df_labs_raw = pd.read_csv(os.path.join(base_dir, "lab_results.csv"))
-        df_rx_raw = pd.read_csv(os.path.join(base_dir, "prescriptions.csv"))
+        df_patients_raw = pd.read_csv(os.path.join(base_dir, "patients.csv"), on_bad_lines='skip')
+        df_doctors_raw = pd.read_csv(os.path.join(base_dir, "doctors.csv"), on_bad_lines='skip')
+        df_appts_raw = pd.read_csv(os.path.join(base_dir, "appointments.csv"), on_bad_lines='skip')
+        df_labs_raw = pd.read_csv(os.path.join(base_dir, "lab_results.csv"), on_bad_lines='skip')
+        df_rx_raw = pd.read_csv(os.path.join(base_dir, "prescriptions.csv"), on_bad_lines='skip')
         
         # Enrich local data mimicking dbt transformation logic
         df_appts = df_appts_raw.copy()
