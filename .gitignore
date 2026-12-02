@@ -39,6 +39,7 @@ venv.bak/
 dbt_health360/target/
 dbt_health360/logs/
 dbt_health360/dbt_packages/
+dbt_health360/profiles.yml
 
 # Streamlit secrets & config
 .streamlit/secrets.toml
