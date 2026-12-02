@@ -1,0 +1,51 @@
+doctor_id,name,specialty,department
+DOC_0001,Dr. Aarav Singh,Interventional Cardiology,Cardiology
+DOC_0002,Dr. Aditya Gupta,Heart Failure Specialist,Cardiology
+DOC_0003,Dr. Thomas Brown,Interventional Cardiology,Cardiology
+DOC_0004,Dr. Vikram Nair,Interventional Cardiology,Cardiology
+DOC_0005,Dr. Joseph Nair,Heart Failure Specialist,Cardiology
+DOC_0006,Dr. Deepika Jones,Metabolic Disorders,Endocrinology
+DOC_0007,Dr. Priya Iyer,Metabolic Disorders,Endocrinology
+DOC_0008,Dr. Mary Singh,Diabetology,Endocrinology
+DOC_0009,Dr. James Gupta,Diabetology,Endocrinology
+DOC_0010,Dr. Pooja Johnson,Thyroid Specialist,Endocrinology
+DOC_0011,Dr. Ananya Jones,Primary Care,General Medicine
+DOC_0012,Dr. David Patel,Primary Care,General Medicine
+DOC_0013,Dr. Karen Johnson,Primary Care,General Medicine
+DOC_0014,Dr. Vikram Verma,Primary Care,General Medicine
+DOC_0015,Dr. Arjun Patel,Internal Medicine,General Medicine
+DOC_0016,Dr. David Singh,Stroke Specialist,Neurology
+DOC_0017,Dr. Rhea Johnson,Stroke Specialist,Neurology
+DOC_0018,Dr. Karan Patel,Epileptology,Neurology
+DOC_0019,Dr. Joseph Reddy,Clinical Neurology,Neurology
+DOC_0020,Dr. Jennifer Singh,Epileptology,Neurology
+DOC_0021,Dr. James Verma,Joint Replacement,Orthopedics
+DOC_0022,Dr. James Williams,Spine Surgery,Orthopedics
+DOC_0023,Dr. Rahul Rodriguez,Sports Medicine,Orthopedics
+DOC_0024,Dr. Kavya Garcia,Spine Surgery,Orthopedics
+DOC_0025,Dr. Isha Singh,Joint Replacement,Orthopedics
+DOC_0026,Dr. Joseph Davis,Pediatric Cardiology,Pediatrics
+DOC_0027,Dr. Sarah Williams,Pediatric Cardiology,Pediatrics
+DOC_0028,Dr. Aditya Miller,Pediatric Cardiology,Pediatrics
+DOC_0029,Dr. Rohan Gupta,General Pediatrics,Pediatrics
+DOC_0030,Dr. John Martinez,General Pediatrics,Pediatrics
+DOC_0031,Dr. Jennifer Martinez,Dialysis Specialist,Nephrology
+DOC_0032,Dr. Jessica Sharma,Transplant Nephrology,Nephrology
+DOC_0033,Dr. Joseph Singh,Transplant Nephrology,Nephrology
+DOC_0034,Dr. Pooja Chopra,Dialysis Specialist,Nephrology
+DOC_0035,Dr. Robert Sharma,Transplant Nephrology,Nephrology
+DOC_0036,Dr. Susan Iyer,Critical Care Pulmonology,Pulmonology
+DOC_0037,Dr. Arjun Miller,Critical Care Pulmonology,Pulmonology
+DOC_0038,Dr. Aditya Johnson,Respiratory Medicine,Pulmonology
+DOC_0039,Dr. Charles Smith,Sleep Medicine,Pulmonology
+DOC_0040,Dr. Kabir Johnson,Sleep Medicine,Pulmonology
+DOC_0041,Dr. Rohan Reddy,Hematology-Oncology,Oncology
+DOC_0042,Dr. Vikram Garcia,Medical Oncology,Oncology
+DOC_0043,Dr. Aditya Garcia,Hematology-Oncology,Oncology
+DOC_0044,Dr. Karan Miller,Hematology-Oncology,Oncology
+DOC_0045,Dr. Kavya Davis,Hematology-Oncology,Oncology
+DOC_0046,Dr. Arjun Williams,Pediatric Dermatology,Dermatology
+DOC_0047,Dr. Elizabeth Miller,Dermatopathology,Dermatology
+DOC_0048,Dr. Amit Reddy,Clinical Dermatology,Dermatology
+DOC_0049,Dr. Priya Rodriguez,Pediatric Dermatology,Dermatology
+DOC_0050,Dr. Thomas Reddy,Clinical Dermatology,Dermatology

@@ -1,0 +1,186 @@
+patient_id,name,date_of_birth,gender,city,insurance_provider,registration_date
+PAT_00734,Sarah Williams,1973-10-09,Female,Kolkata,HDFC ERGO,2023-12-05
+PAT_00710,Karan Nair,1945-05-09,Other,Jaipur,Bajaj Allianz,2023-01-04
+PAT_00673,John Sharma,1947-06-07,Male,Hyderabad,Star Health,2023-02-21
+PAT_00804,Ananya Miller,1999-05-19,Other,Chennai,Care Health,2024-06-15
+PAT_00011,Siddharth Iyer,2007-05-29,Other,Hyderabad,Bajaj Allianz,2023-04-04
+PAT_00733,Kabir Sharma,1949-11-05,Other,Pune,Star Health,2023-07-02
+PAT_00252,Arjun Iyer,1967-08-08,Other,Hyderabad,HDFC ERGO,2024-06-12
+PAT_00769,Vikram Johnson,1975-09-09,Male,Jaipur,Self-Pay / None,2023-08-14
+PAT_00419,Sarah Verma,1993-04-23,Female,Bengaluru,Self-Pay / None,2024-06-02
+PAT_00256,Patricia Patel,1988-03-28,Female,Jaipur,Self-Pay / None,2023-01-25
+PAT_00174,Sneha Johnson,2001-10-13,Female,Bengaluru,ICICI Lombard,2023-04-24
+PAT_00237,Mary Gupta,1959-10-17,Other,Jaipur,Star Health,2023-11-13
+PAT_00702,Karan Garcia,1998-08-07,Other,Jaipur,Care Health,2023-12-26
+PAT_00379,Shreya Reddy,2004-05-20,Female,Delhi,Self-Pay / None,2023-05-01
+PAT_00758,Arjun Singh,2008-05-25,Male,Chandigarh,Self-Pay / None,2023-02-14
+PAT_00126,Priya Iyer,1985-04-04,Female,Kolkata,Self-Pay / None,2023-02-19
+PAT_00564,Charles Miller,1980-07-20,Male,Hyderabad,Care Health,2024-06-07
+PAT_00334,Jessica Johnson,1946-10-02,Other,Chennai,ICICI Lombard,2023-06-10
+PAT_00888,Neha Iyer,1980-05-08,Female,Delhi,ICICI Lombard,2023-03-30
+PAT_00176,Aarav Patel,2004-02-04,Other,Delhi,HDFC ERGO,2023-03-28
+PAT_00149,Neha Gupta,1976-05-16,Female,Delhi,HDFC ERGO,2024-06-19
+PAT_00609,Siddharth Gupta,1985-05-02,Male,Ahmedabad,Care Health,2023-06-30
+PAT_00675,Ananya Martinez,1948-11-23,Female,Jaipur,Star Health,2024-02-09
+PAT_00092,Arjun Williams,1995-06-27,Other,Jaipur,Max Bupa,2023-02-24
+PAT_00438,Karan Patel,1973-08-08,Male,Mumbai,Self-Pay / None,2024-03-20
+PAT_00839,Karan Johnson,1974-12-22,Male,Bengaluru,Max Bupa,2023-08-15
+PAT_00363,Aarav Iyer,1975-05-23,Other,Mumbai,Max Bupa,2023-05-10
+PAT_00409,Sarah Reddy,2007-04-12,Female,Kolkata,Max Bupa,2023-01-16
+PAT_00096,Ananya Smith,1948-11-09,Female,Ahmedabad,Self-Pay / None,2023-01-29
+PAT_00205,Sneha Singh,1996-07-29,Female,Mumbai,Care Health,2024-04-30
+PAT_00712,Charles Sharma,1976-12-09,Other,Hyderabad,Max Bupa,2023-06-05
+PAT_00917,Karen Martinez,1963-12-02,Female,Jaipur,Care Health,2023-08-23
+PAT_00064,Patricia Jones,1961-10-14,Other,Pune,ICICI Lombard,2023-08-26
+PAT_00857,Vikram Patel,1985-10-02,Other,Kolkata,ICICI Lombard,2023-12-21
+PAT_00451,Jessica Martinez,2004-07-26,Other,Mumbai,HDFC ERGO,2024-06-12
+PAT_01001,Susan Martinez,1972-03-03,Female,Pune,Bajaj Allianz,2024-12-12
+PAT_01002,Kavya Mehta,1974-05-07,Other,Chennai,Self-Pay / None,2024-11-14
+PAT_01003,Karan Patel,1992-09-21,Male,Chennai,Star Health,2024-12-03
+PAT_01004,Kavya Rodriguez,1969-10-26,Female,Jaipur,Max Bupa,2024-11-25
+PAT_01005,James Rodriguez,1974-02-21,Male,Mumbai,Star Health,2024-11-01
+PAT_01006,Joseph Mehta,2008-03-27,Male,Jaipur,Self-Pay / None,2024-11-06
+PAT_01007,Kavya Miller,1959-06-18,Female,Bengaluru,ICICI Lombard,2024-12-05
+PAT_01008,Sarah Mehta,1966-02-27,Other,Bengaluru,HDFC ERGO,2024-11-25
+PAT_01009,Sarah Reddy,1958-10-11,Other,Bengaluru,Self-Pay / None,2024-12-13
+PAT_01010,Isha Gupta,1971-11-07,Other,Pune,Star Health,2024-11-05
+PAT_01011,Sneha Jones,1976-06-13,Other,Ahmedabad,Tata AIG,2024-12-07
+PAT_01012,Kabir Miller,2006-01-22,Male,Jaipur,Tata AIG,2024-12-05
+PAT_01013,Mary Mehta,1997-08-12,Female,Kolkata,Care Health,2024-11-15
+PAT_01014,Sneha Smith,1997-05-20,Other,Jaipur,ICICI Lombard,2024-11-09
+PAT_01015,Pooja Williams,1969-10-09,Other,Pune,HDFC ERGO,2024-11-24
+PAT_01016,Kavya Patel,1990-06-06,Female,Bengaluru,Self-Pay / None,2024-12-14
+PAT_01017,Sarah Reddy,1998-07-20,Female,Hyderabad,Bajaj Allianz,2024-11-07
+PAT_01018,Barbara Brown,1992-07-27,Other,Pune,Bajaj Allianz,2024-11-30
+PAT_01019,William Brown,1949-10-15,Male,Pune,HDFC ERGO,2024-11-05
+PAT_01020,Isha Smith,1969-09-12,Other,Kolkata,Bajaj Allianz,2024-11-06
+PAT_01021,Kavya Martinez,1999-02-01,Female,Ahmedabad,Care Health,2024-11-23
+PAT_01022,James Singh,1960-12-13,Male,Hyderabad,Tata AIG,2024-11-09
+PAT_01023,Sneha Nair,1983-02-25,Other,Bengaluru,ICICI Lombard,2024-12-09
+PAT_01024,Priya Nair,1990-11-02,Female,Chennai,Tata AIG,2024-11-01
+PAT_01025,Barbara Chopra,1955-10-02,Other,Kolkata,Self-Pay / None,2024-11-16
+PAT_01026,Neha Chopra,1970-07-17,Female,Pune,Max Bupa,2024-12-05
+PAT_01027,Jessica Mehta,1998-08-15,Female,Jaipur,Self-Pay / None,2024-11-11
+PAT_01028,Jessica Iyer,1999-06-12,Other,Delhi,Bajaj Allianz,2024-12-14
+PAT_01029,Susan Davis,1965-01-02,Female,Ahmedabad,Max Bupa,2024-12-10
+PAT_01030,Michael Verma,1989-05-18,Male,Bengaluru,Bajaj Allianz,2024-11-04
+PAT_01031,Arjun Williams,1975-06-06,Male,Mumbai,Tata AIG,2024-11-16
+PAT_01032,Linda Martinez,1958-06-14,Other,Kolkata,ICICI Lombard,2024-11-27
+PAT_01033,Shreya Chopra,1965-12-05,Female,Ahmedabad,HDFC ERGO,2024-11-12
+PAT_01034,Sneha Iyer,1978-06-23,Female,Hyderabad,ICICI Lombard,2024-11-13
+PAT_01035,Aarav Brown,1975-11-10,Male,Ahmedabad,Care Health,2024-11-30
+PAT_01036,Karen Jones,1971-02-09,Other,Kolkata,Bajaj Allianz,2024-11-21
+PAT_01037,Rohan Brown,1964-03-06,Male,Mumbai,ICICI Lombard,2024-12-14
+PAT_01038,Deepika Nair,1975-03-18,Other,Ahmedabad,Self-Pay / None,2024-11-23
+PAT_01039,Neha Gupta,2005-12-05,Female,Jaipur,Max Bupa,2024-11-10
+PAT_01040,Barbara Gupta,1998-11-19,Other,Jaipur,Care Health,2024-12-05
+PAT_01041,Aarav Nair,1948-09-15,Male,Chennai,Star Health,2024-12-01
+PAT_01042,Deepika Smith,1963-01-27,Other,Delhi,Self-Pay / None,2024-12-06
+PAT_01043,Pooja Garcia,1991-02-27,Other,Delhi,Star Health,2024-11-11
+PAT_01044,Aarav Brown,1973-04-12,Male,Kolkata,Max Bupa,2024-12-14
+PAT_01045,Patricia Gupta,1963-12-07,Female,Chennai,Self-Pay / None,2024-11-25
+PAT_01046,Barbara Martinez,1967-01-13,Other,Jaipur,Max Bupa,2024-11-17
+PAT_01047,Barbara Martinez,1977-01-13,Other,Ahmedabad,Self-Pay / None,2024-11-05
+PAT_01048,Arjun Martinez,2001-02-28,Male,Ahmedabad,Max Bupa,2024-11-21
+PAT_01049,Charles Verma,1975-03-28,Male,Chandigarh,Care Health,2024-12-09
+PAT_01050,Thomas Johnson,2000-04-12,Male,Mumbai,ICICI Lombard,2024-11-07
+PAT_01051,Susan Williams,1973-09-20,Female,Jaipur,Tata AIG,2024-11-27
+PAT_01052,Karen Rodriguez,1961-10-25,Other,Chennai,Care Health,2024-11-01
+PAT_01053,Amit Iyer,1974-05-14,Male,Pune,Star Health,2024-12-02
+PAT_01054,Rohan Smith,1996-05-21,Male,Chennai,HDFC ERGO,2024-11-05
+PAT_01055,Rhea Verma,1969-03-10,Female,Kolkata,Bajaj Allianz,2024-12-11
+PAT_01056,Amit Nair,1978-09-02,Male,Delhi,Max Bupa,2024-11-30
+PAT_01057,Barbara Brown,2004-03-03,Female,Hyderabad,Tata AIG,2024-12-12
+PAT_01058,Sneha Sharma,1960-06-28,Other,Chennai,Care Health,2024-12-07
+PAT_01059,Sarah Garcia,2004-02-10,Other,Chennai,Bajaj Allianz,2024-11-11
+PAT_01060,Linda Davis,1969-01-28,Other,Kolkata,HDFC ERGO,2024-11-07
+PAT_01061,Sarah Jones,1972-01-16,Other,Ahmedabad,Tata AIG,2024-11-08
+PAT_01062,Rahul Smith,1982-01-05,Male,Pune,Tata AIG,2024-12-07
+PAT_01063,Karan Reddy,1998-02-13,Male,Pune,ICICI Lombard,2024-12-03
+PAT_01064,Kavya Chopra,1958-10-29,Other,Chandigarh,Bajaj Allianz,2024-11-12
+PAT_01065,Siddharth Verma,2006-01-26,Male,Jaipur,Bajaj Allianz,2024-11-29
+PAT_01066,Arjun Verma,2006-04-13,Male,Delhi,Max Bupa,2024-11-06
+PAT_01067,Elizabeth Verma,1989-08-25,Other,Kolkata,Max Bupa,2024-11-09
+PAT_01068,William Reddy,1989-05-25,Male,Bengaluru,ICICI Lombard,2024-11-15
+PAT_01069,Isha Chopra,2003-04-25,Other,Chennai,Self-Pay / None,2024-11-07
+PAT_01070,Sarah Garcia,1973-08-16,Other,Delhi,HDFC ERGO,2024-12-07
+PAT_01071,Barbara Martinez,1949-10-12,Female,Chennai,Care Health,2024-12-02
+PAT_01072,Rhea Gupta,2005-10-14,Other,Bengaluru,Self-Pay / None,2024-11-07
+PAT_01073,Shreya Davis,1996-12-18,Female,Bengaluru,Bajaj Allianz,2024-12-14
+PAT_01074,William Smith,2007-02-26,Male,Ahmedabad,Tata AIG,2024-11-12
+PAT_01075,Amit Mehta,1984-05-12,Male,Mumbai,Max Bupa,2024-11-29
+PAT_01076,Sneha Martinez,1971-04-10,Female,Pune,HDFC ERGO,2024-11-30
+PAT_01077,Jennifer Iyer,1965-09-27,Female,Bengaluru,Max Bupa,2024-11-18
+PAT_01078,Ananya Brown,1980-07-17,Female,Jaipur,Tata AIG,2024-12-08
+PAT_01079,Linda Iyer,1989-09-18,Other,Ahmedabad,Bajaj Allianz,2024-12-04
+PAT_01080,Elizabeth Gupta,1948-04-10,Female,Ahmedabad,HDFC ERGO,2024-11-09
+PAT_01081,Thomas Rodriguez,1957-09-23,Male,Hyderabad,HDFC ERGO,2024-11-24
+PAT_01082,Barbara Sharma,1949-03-12,Female,Ahmedabad,Star Health,2024-11-01
+PAT_01083,Siddharth Jones,1957-02-16,Male,Kolkata,Care Health,2024-12-06
+PAT_01084,Neha Smith,1992-07-05,Female,Ahmedabad,Max Bupa,2024-11-10
+PAT_01085,Aarav Reddy,1954-07-11,Male,Jaipur,Self-Pay / None,2024-11-25
+PAT_01086,Ananya Brown,1983-03-13,Other,Kolkata,Bajaj Allianz,2024-12-11
+PAT_01087,Neha Martinez,2001-01-23,Other,Jaipur,Tata AIG,2024-11-27
+PAT_01088,Neha Martinez,1950-07-07,Other,Jaipur,Self-Pay / None,2024-12-04
+PAT_01089,Karen Nair,1992-12-03,Female,Mumbai,ICICI Lombard,2024-12-06
+PAT_01090,Isha Iyer,1975-01-04,Other,Jaipur,Tata AIG,2024-11-25
+PAT_01091,Priya Nair,1966-09-22,Female,Pune,Bajaj Allianz,2024-12-06
+PAT_01092,Jessica Johnson,1983-03-10,Female,Pune,Self-Pay / None,2024-12-05
+PAT_01093,Jennifer Smith,1989-09-12,Other,Mumbai,Care Health,2024-11-13
+PAT_01094,Linda Chopra,1990-07-12,Other,Mumbai,HDFC ERGO,2024-11-11
+PAT_01095,Aditya Iyer,1977-11-20,Male,Ahmedabad,Bajaj Allianz,2024-11-01
+PAT_01096,Sneha Mehta,1994-04-02,Female,Kolkata,Tata AIG,2024-11-15
+PAT_01097,Michael Sharma,1957-08-12,Male,Chennai,Bajaj Allianz,2024-11-18
+PAT_01098,Elizabeth Reddy,2000-02-19,Other,Chennai,Care Health,2024-12-03
+PAT_01099,Linda Iyer,1995-11-17,Female,Chennai,Self-Pay / None,2024-11-22
+PAT_01100,Priya Nair,1959-02-06,Female,Delhi,Star Health,2024-11-24
+PAT_01101,Rohan Verma,1995-12-20,Male,Chennai,Bajaj Allianz,2024-11-26
+PAT_01102,Susan Brown,1984-06-14,Other,Bengaluru,Self-Pay / None,2024-12-02
+PAT_01103,Deepika Martinez,1954-10-31,Other,Kolkata,Self-Pay / None,2024-11-30
+PAT_01104,Amit Martinez,1990-09-17,Male,Hyderabad,ICICI Lombard,2024-12-06
+PAT_01105,Richard Jones,1970-05-23,Male,Jaipur,ICICI Lombard,2024-11-27
+PAT_01106,Jennifer Miller,1956-10-26,Other,Jaipur,Care Health,2024-11-17
+PAT_01107,Pooja Jones,1990-01-20,Other,Jaipur,Tata AIG,2024-11-27
+PAT_01108,David Johnson,1992-09-25,Male,Delhi,ICICI Lombard,2024-11-17
+PAT_01109,William Martinez,1952-03-31,Male,Chandigarh,ICICI Lombard,2024-11-24
+PAT_01110,Barbara Reddy,1952-04-01,Other,Pune,Care Health,2024-11-06
+PAT_01111,Karen Miller,2006-09-06,Other,Kolkata,Max Bupa,2024-11-29
+PAT_01112,Priya Nair,1990-03-20,Female,Chennai,Care Health,2024-11-29
+PAT_01113,Patricia Verma,1960-05-18,Other,Kolkata,Self-Pay / None,2024-11-08
+PAT_01114,Isha Brown,1949-06-24,Other,Kolkata,Care Health,2024-11-26
+PAT_01115,Rohan Jones,1972-09-02,Male,Ahmedabad,Self-Pay / None,2024-12-06
+PAT_01116,Jessica Brown,1969-03-05,Female,Hyderabad,Self-Pay / None,2024-11-04
+PAT_01117,Sneha Martinez,2004-11-09,Other,Pune,Self-Pay / None,2024-11-13
+PAT_01118,Susan Rodriguez,1957-12-04,Female,Hyderabad,ICICI Lombard,2024-11-02
+PAT_01119,Kavya Garcia,1983-10-03,Female,Mumbai,Tata AIG,2024-11-08
+PAT_01120,Isha Williams,1998-05-27,Female,Mumbai,ICICI Lombard,2024-11-12
+PAT_01121,Karan Davis,1966-07-25,Male,Ahmedabad,ICICI Lombard,2024-11-19
+PAT_01122,Pooja Miller,1960-10-17,Female,Chennai,HDFC ERGO,2024-11-30
+PAT_01123,Linda Williams,2001-08-28,Other,Hyderabad,Care Health,2024-11-29
+PAT_01124,Priya Williams,1987-07-24,Female,Pune,Self-Pay / None,2024-11-09
+PAT_01125,Elizabeth Williams,1990-08-21,Female,Chandigarh,Bajaj Allianz,2024-11-24
+PAT_01126,David Miller,1979-12-21,Male,Mumbai,Star Health,2024-11-23
+PAT_01127,Joseph Chopra,1988-08-07,Male,Jaipur,Bajaj Allianz,2024-11-26
+PAT_01128,Aarav Rodriguez,1953-02-19,Male,Chandigarh,Tata AIG,2024-11-22
+PAT_01129,Sarah Iyer,1984-11-28,Other,Pune,Star Health,2024-11-16
+PAT_01130,Karan Martinez,2006-05-10,Male,Chennai,Self-Pay / None,2024-12-07
+PAT_01131,Michael Martinez,1965-03-03,Male,Pune,Max Bupa,2024-11-11
+PAT_01132,Mary Reddy,1974-09-08,Female,Chennai,Tata AIG,2024-11-05
+PAT_01133,Ananya Garcia,1964-02-14,Other,Chandigarh,Self-Pay / None,2024-11-23
+PAT_01134,Aditya Iyer,1996-03-31,Male,Kolkata,Max Bupa,2024-12-13
+PAT_01135,Sneha Smith,1987-03-23,Female,Hyderabad,Star Health,2024-11-01
+PAT_01136,William Sharma,1996-09-29,Male,Ahmedabad,Bajaj Allianz,2024-12-07
+PAT_01137,William Brown,1954-01-26,Male,Ahmedabad,Tata AIG,2024-12-04
+PAT_01138,Deepika Davis,2005-06-16,Other,Pune,HDFC ERGO,2024-11-13
+PAT_01139,Deepika Davis,1975-01-29,Female,Chandigarh,Star Health,2024-11-06
+PAT_01140,Susan Patel,1995-01-11,Female,Mumbai,Self-Pay / None,2024-11-17
+PAT_01141,Rohan Sharma,1972-10-25,Male,Chandigarh,HDFC ERGO,2024-11-17
+PAT_01142,Susan Johnson,1957-12-09,Female,Hyderabad,Care Health,2024-12-12
+PAT_01143,Karan Singh,1980-04-29,Male,Pune,Tata AIG,2024-11-17
+PAT_01144,Rahul Iyer,1997-07-09,Male,Bengaluru,Max Bupa,2024-12-07
+PAT_01145,Karen Chopra,1983-11-04,Other,Bengaluru,ICICI Lombard,2024-12-01
+PAT_01146,Sarah Johnson,1950-01-30,Other,Bengaluru,Self-Pay / None,2024-11-20
+PAT_01147,Karen Nair,1990-03-20,Other,Mumbai,ICICI Lombard,2024-11-27
+PAT_01148,James Brown,1956-07-22,Male,Pune,Star Health,2024-11-24
+PAT_01149,Michael Brown,1955-04-22,Male,Pune,HDFC ERGO,2024-11-01
+PAT_01150,Kavya Brown,1998-11-19,Female,Bengaluru,Care Health,2024-11-26

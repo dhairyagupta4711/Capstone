@@ -1,0 +1,130 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Health360 Enterprise Healthcare Analytics - AWS Cloud Infrastructure (S3 Data Lake, IAM Roles, SQS & Lambda Automation)'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues: [dev, stage, prod]
+    Description: Deployment target environment.
+  SnowflakeAwsAccountId:
+    Type: String
+    Default: '123456789012'
+    Description: The 12-digit AWS Account ID of your Snowflake Account (from DESC INTEGRATION).
+  SnowflakeExternalId:
+    Type: String
+    Default: 'HEALTH360_SNOWFLAKE_SFEXTERNALID'
+    Description: External ID provided by Snowflake STORAGE INTEGRATION for secure cross-account STS AssumeRole.
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # 1. S3 DATA LAKE BUCKET
+  # ---------------------------------------------------------------------------
+  Health360DataLakeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'health360-data-lake-${Environment}-${AWS::AccountId}'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: TransitionOldBatchesToGlacier
+            Status: Enabled
+            Transitions:
+              - TransitionInDays: 90
+                StorageClass: GLACIER
+      Tags:
+        - Key: Project
+          Value: Health360
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ---------------------------------------------------------------------------
+  # 2. IAM ROLE FOR SNOWFLAKE STORAGE INTEGRATION (Least-Privilege)
+  # ---------------------------------------------------------------------------
+  Health360SnowflakeS3AccessRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'Health360SnowflakeS3AccessRole-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${SnowflakeAwsAccountId}:root'
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref SnowflakeExternalId
+      Policies:
+        - PolicyName: SnowflakeS3ReadWritePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                  - s3:ListBucket
+                  - s3:GetBucketLocation
+                Resource:
+                  - !GetAtt Health360DataLakeBucket.Arn
+                  - !Sub '${Health360DataLakeBucket.Arn}/*'
+
+  # ---------------------------------------------------------------------------
+  # 3. SQS QUEUE FOR SNOWPIPE AUTO-INGESTION
+  # ---------------------------------------------------------------------------
+  SnowpipeNotificationQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub 'health360-snowpipe-queue-${Environment}'
+      MessageRetentionPeriod: 1209600 # 14 days
+
+  # ---------------------------------------------------------------------------
+  # 4. LAMBDA ORCHESTRATION ROLE & FUNCTION
+  # ---------------------------------------------------------------------------
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'Health360LambdaExecutionRole-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: LambdaS3Access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource:
+                  - !GetAtt Health360DataLakeBucket.Arn
+                  - !Sub '${Health360DataLakeBucket.Arn}/*'
+
+Outputs:
+  S3BucketArn:
+    Description: ARN of the Health360 S3 Data Lake Bucket
+    Value: !GetAtt Health360DataLakeBucket.Arn
+  SnowflakeIAMRoleArn:
+    Description: ARN of the IAM Role for Snowflake Storage Integration
+    Value: !GetAtt Health360SnowflakeS3AccessRole.Arn
+  SQSQueueArn:
+    Description: ARN of the SQS Queue for Snowpipe notifications
+    Value: !GetAtt SnowpipeNotificationQueue.Arn
