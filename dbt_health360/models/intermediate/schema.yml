@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: int_lab_flags
+    description: "Evaluates lab test values against standard clinical reference limits with normality and severity classification"
+    columns:
+      - name: lab_result_id
+        description: "Primary key for lab result"
+        tests:
+          - unique
+          - not_null
+      - name: normality_flag
+        description: "Normality category"
+        tests:
+          - accepted_values:
+              values: ['NORMAL', 'LOW', 'HIGH', 'UNKNOWN']
+      - name: severity_level
+        description: "Clinical severity grade"
+        tests:
+          - accepted_values:
+              values: ['NORMAL', 'MILD', 'MODERATE', 'CRITICAL', 'UNKNOWN']
+
+  - name: int_patient_risk_score
+    description: "Calculates holistic rule-based risk score combining abnormal labs, no-shows, age, and medications"
+    columns:
+      - name: patient_id
+        description: "Primary key for patient"
+        tests:
+          - unique
+          - not_null
+      - name: risk_level
+        description: "Aggregated risk level"
+        tests:
+          - accepted_values:
+              values: ['LOW', 'MEDIUM', 'HIGH']
+
+  - name: int_doctor_metrics
+    description: "Doctor performance metrics including completion, no-show, and cancellation rates"
+    columns:
+      - name: doctor_id
+        description: "Primary key for doctor"
+        tests:
+          - unique
+          - not_null
+
+  - name: int_patient_visit_history
+    description: "Patient encounter frequency, recency, and 30-day revisit indicators"
+    columns:
+      - name: patient_id
+        description: "Primary key for patient"
+        tests:
+          - unique
+          - not_null

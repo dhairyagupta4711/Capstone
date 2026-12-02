@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_patients
+    description: "Cleaned and standardized patient demographic staging model"
+    columns:
+      - name: patient_id
+        description: "Primary key for patient"
+        tests:
+          - unique
+          - not_null
+      - name: gender
+        description: "Standardized gender (Male, Female, Other)"
+        tests:
+          - accepted_values:
+              values: ['Male', 'Female', 'Other']
+
+  - name: stg_doctors
+    description: "Cleaned and standardized doctor provider staging model"
+    columns:
+      - name: doctor_id
+        description: "Primary key for doctor"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_appointments
+    description: "Cleaned and standardized appointment encounters staging model"
+    columns:
+      - name: appointment_id
+        description: "Primary key for appointment"
+        tests:
+          - unique
+          - not_null
+      - name: status
+        description: "Standardized appointment status"
+        tests:
+          - accepted_values:
+              values: ['Completed', 'No-show', 'Cancelled']
+
+  - name: stg_lab_results
+    description: "Cleaned lab test staging model"
+    columns:
+      - name: lab_result_id
+        description: "Primary key for lab result"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_prescriptions
+    description: "Cleaned pharmaceutical prescription staging model"
+    columns:
+      - name: prescription_id
+        description: "Primary key for prescription"
+        tests:
+          - unique
+          - not_null

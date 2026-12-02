@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: dim_patients
+    description: "Production patient dimension table with demographics, visit frequency, and risk score metrics"
+    columns:
+      - name: patient_id
+        description: "Primary key for patient"
+        tests:
+          - unique
+          - not_null
+      - name: risk_level
+        description: "Aggregated risk level"
+        tests:
+          - accepted_values:
+              values: ['LOW', 'MEDIUM', 'HIGH']
+
+  - name: dim_doctors
+    description: "Production doctor dimension table with provider specialty, department, and lifetime KPIs"
+    columns:
+      - name: doctor_id
+        description: "Primary key for doctor"
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_appointments
+    description: "Production appointment encounters fact table"
+    columns:
+      - name: appointment_id
+        description: "Primary key for appointment"
+        tests:
+          - unique
+          - not_null
+      - name: patient_id
+        description: "Foreign key reference to dim_patients"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_patients')
+              field: patient_id
+      - name: doctor_id
+        description: "Foreign key reference to dim_doctors"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_doctors')
+              field: doctor_id
+
+  - name: fct_lab_results
+    description: "Production lab results fact table with clinical normality and severity grades"
+    columns:
+      - name: lab_result_id
+        description: "Primary key for lab result"
+        tests:
+          - unique
+          - not_null
+      - name: patient_id
+        description: "Foreign key reference to dim_patients"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_patients')
+              field: patient_id
+
+  - name: fct_prescriptions
+    description: "Production pharmaceutical prescriptions fact table"
+    columns:
+      - name: prescription_id
+        description: "Primary key for prescription"
+        tests:
+          - unique
+          - not_null
+      - name: patient_id
+        description: "Foreign key reference to dim_patients"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_patients')
+              field: patient_id
+
+  - name: fct_patient_360_summary
+    description: "Consolidated Patient 360 gold mart for Streamlit and clinical portal consumption"
+    columns:
+      - name: patient_id
+        description: "Primary key for patient"
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_clinic_revenue_loss
+    description: "Clinic revenue leakage and appointment overbooking recommendation mart"
+    columns:
+      - name: doctor_id
+        description: "Primary key for doctor"
+        tests:
+          - unique
+          - not_null

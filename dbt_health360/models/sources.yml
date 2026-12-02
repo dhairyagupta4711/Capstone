@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: health360_raw
+    database: HEALTH360
+    schema: RAW
+    description: "Raw landing tables for ingested healthcare CSV feeds"
+    tables:
+      - name: RAW_PATIENTS
+        description: "Raw patient demographic and registration records"
+        columns:
+          - name: PATIENT_ID
+            description: "Primary identifier for the patient"
+            tests:
+              - not_null
+      - name: RAW_DOCTORS
+        description: "Raw clinical provider and specialty assignments"
+        columns:
+          - name: DOCTOR_ID
+            description: "Primary identifier for the doctor"
+            tests:
+              - not_null
+      - name: RAW_APPOINTMENTS
+        description: "Raw outpatient visit encounters and status tracking"
+        columns:
+          - name: APPOINTMENT_ID
+            description: "Primary identifier for the appointment"
+            tests:
+              - not_null
+      - name: RAW_LAB_RESULTS
+        description: "Raw lab test measurements and reference ranges"
+        columns:
+          - name: LAB_RESULT_ID
+            description: "Primary identifier for the lab result"
+            tests:
+              - not_null
+      - name: RAW_PRESCRIPTIONS
+        description: "Raw pharmaceutical prescriptions and dosage orders"
+        columns:
+          - name: PRESCRIPTION_ID
+            description: "Primary identifier for the prescription order"
+            tests:
+              - not_null
