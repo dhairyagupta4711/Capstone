@@ -197,16 +197,27 @@ st.sidebar.image("https://img.icons8.com/fluency/96/hospital-3.png", width=70)
 st.sidebar.title("Health360 Analytics")
 st.sidebar.caption(f"Environment: {'Snowflake Snowpark' if is_snowflake else 'Local Engine (DuckDB/CSV)'}")
 
+# Query Parameter Extraction for Role-Based Context & Embedding
+qp_role = st.query_params.get("role", "doctor").lower()
+qp_patient_id = st.query_params.get("patient_id", "").strip()
+
+nav_options = [
+    "📊 Executive KPI Overview",
+    "👤 Patient 360 View",
+    "🚨 High-Risk Patient Alerts",
+    "👨‍⚕️ Doctor Performance",
+    "🧪 Lab Analytics & Monitoring",
+    "💡 SME Business Use Cases"
+]
+
+if qp_role == "patient" and qp_patient_id:
+    nav_options = ["👤 Patient 360 View"]
+    st.sidebar.success(f"🔐 Authenticated Patient: **{qp_patient_id}**")
+
 nav_page = st.sidebar.radio(
     "Navigation Menu",
-    [
-        "📊 Executive KPI Overview",
-        "👤 Patient 360 View",
-        "🚨 High-Risk Patient Alerts",
-        "👨‍⚕️ Doctor Performance",
-        "🧪 Lab Analytics & Monitoring",
-        "💡 SME Business Use Cases"
-    ]
+    nav_options,
+    index=0
 )
 
 st.sidebar.markdown("---")
@@ -375,11 +386,18 @@ elif nav_page == "👤 Patient 360 View":
     if patient_pool.empty:
         st.warning("No patients match your current filter selections. Please broaden your city or risk tier filters in the sidebar.")
     else:
-        pat_options = patient_pool["patient_id"].values
+        pat_list = list(patient_pool["patient_id"].values)
+        if qp_role == "patient" and qp_patient_id and qp_patient_id in list(df_patients["patient_id"].values):
+            pat_options = [qp_patient_id]
+            default_idx = 0
+        else:
+            pat_options = pat_list
+            default_idx = pat_options.index(qp_patient_id) if (qp_patient_id in pat_options) else 0
+
         pat_selector = st.selectbox(
-            "Select Patient ID to Inspect (Filtered Cohort):",
+            "Select Patient ID to Inspect:" if qp_role != "patient" else "Viewing Medical Record for Patient ID:",
             options=pat_options,
-            index=0
+            index=default_idx
         )
         
         pat_match = df_patients[df_patients["patient_id"] == pat_selector]

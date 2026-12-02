@@ -1,0 +1,46 @@
+{
+  "dr.smith": {
+    "username": "dr.smith",
+    "full_name": "Dr. Ronald Smith, MD",
+    "email": "dr.smith@health360.org",
+    "role": "doctor",
+    "doctor_id": "DOC_00001",
+    "patient_id": null,
+    "department": "Cardiology",
+    "hashed_password": "$2b$12$n7Qx.AfMweSbciO5X3TFieLc5Bw87kZYPVcOsax8L.HUC2ZGvzezu",
+    "created_at": "2026-01-01T00:00:00"
+  },
+  "nurse.sarah": {
+    "username": "nurse.sarah",
+    "full_name": "Nurse Sarah Jenkins, RN",
+    "email": "nurse.sarah@health360.org",
+    "role": "nurse",
+    "doctor_id": null,
+    "patient_id": null,
+    "department": "Internal Medicine",
+    "hashed_password": "$2b$12$CEd/4R9KsTm8cza12be.Ze2lqD5QEkZ8dRyMjbG2oQDi41AjcsdCi",
+    "created_at": "2026-01-01T00:00:00"
+  },
+  "pat.john": {
+    "username": "pat.john",
+    "full_name": "Johnathan Doe",
+    "email": "johndoe@example.com",
+    "role": "patient",
+    "doctor_id": null,
+    "patient_id": "PAT_00001",
+    "department": null,
+    "hashed_password": "$2b$12$yhUNc5HhFiWUEqD1M0sG6eeDjI6OJHC83idPDNOgdQmglveB/Avfy",
+    "created_at": "2026-01-01T00:00:00"
+  },
+  "pat.pat13476": {
+    "username": "pat.pat13476",
+    "full_name": "Dodo Ledo",
+    "email": "dhai@gmail.co",
+    "role": "patient",
+    "doctor_id": null,
+    "patient_id": "PAT_13476",
+    "department": null,
+    "hashed_password": "$2b$12$fwV.vammEwFmz0RMXwVPv.wV2N1Cfc2C7bnJbQnesUpZdQY/qlG9m",
+    "created_at": "2026-12-02T15:51:09.305799"
+  }
+}

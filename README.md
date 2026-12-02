@@ -74,6 +74,10 @@ Detailed entity-relationship diagrams and field mappings are documented in [`doc
 ```
 Capstone/
 ├── README.md                              # Main project documentation & setup guide
+├── web_portal/                            # Role-Based Web Portal (React + FastAPI + dbt Background Runner)
+│   ├── README.md                          # Portal architecture & execution guide
+│   ├── backend/                           # FastAPI service (Auth, RLS, Snowflake RAW insert, dbt worker)
+│   └── frontend/                          # React + Tailwind UI (Doctor/Nurse directory, Patient view, CSV upload)
 ├── data_generation/
 │   ├── generate_synthetic_data.py         # Batch 1 & Batch 2 CDC generator
 │   ├── profile_data.py                    # Data quality, null, duplicate & range profiler
