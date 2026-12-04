@@ -1,16 +1,3 @@
-"""
-Health360 Enterprise Healthcare Analytics Platform
-Streamlit in Snowflake & Cloud Web Application
-Features:
-- Dual Mode: Native Snowflake Snowpark or Local In-Memory Analytics Fallback
-- Reactive Global Filtering Engine (Department, City, Risk Level, Date Range, Lab Test Type)
-- Executive Summary & Enterprise KPIs
-- Patient 360 Deep Dive (Vitals, Lab Trends, Active Rx, Care Gaps)
-- High-Risk Clinical Patient Triage & Alert Engine
-- Doctor Performance & Outpatient Encounter Metrics
-- Longitudinal Laboratory Analytics & Test Severity Trends
-- SME Business Usecase: Clinic Revenue Leakage & Care Gap Prevention
-"""
 
 import os
 import pandas as pd
@@ -70,9 +57,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------------------------------------------------------------
 # DATA LOADING (Snowflake Snowpark or Local CSV Fallback)
-# -----------------------------------------------------------------------------
 @st.cache_data(ttl=600)
 def load_data():
     is_snowflake = False
@@ -190,9 +175,7 @@ def load_data():
 # Load master datasets
 df_patients, df_doctors, df_appts, df_labs, df_rx, df_summary, is_snowflake = load_data()
 
-# -----------------------------------------------------------------------------
 # SIDEBAR NAVIGATION & REACTIVE GLOBAL FILTERS
-# -----------------------------------------------------------------------------
 st.sidebar.image("https://img.icons8.com/fluency/96/hospital-3.png", width=70)
 st.sidebar.title("Health360 Analytics")
 st.sidebar.caption(f"Environment: {'Snowflake Snowpark' if is_snowflake else 'Local Engine (DuckDB/CSV)'}")
@@ -273,9 +256,7 @@ selected_test_types = st.sidebar.multiselect(
     help="Filter laboratory diagnostic biomarker tests"
 )
 
-# -----------------------------------------------------------------------------
 # DYNAMIC FILTERING CASCADE
-# -----------------------------------------------------------------------------
 active_depts = selected_dept if selected_dept else dept_opts
 active_cities = selected_city if selected_city else city_opts
 active_risks = selected_risk if selected_risk else risk_opts
@@ -324,9 +305,7 @@ f_rx = df_rx[
 # Display filter summary in sidebar
 st.sidebar.info(f"📊 Active Cohort: **{len(f_patients):,}** Patients | **{len(f_doctors):,}** Doctors | **{len(f_appts):,}** Visits | **{len(f_labs):,}** Labs")
 
-# -----------------------------------------------------------------------------
 # PAGE 1: EXECUTIVE KPI OVERVIEW
-# -----------------------------------------------------------------------------
 if nav_page == "📊 Executive KPI Overview":
     st.markdown('<div class="main-header">Health360 Enterprise Executive Dashboard</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Unified clinical, operational, and financial intelligence with reactive cross-dimensional filtering.</div>', unsafe_allow_html=True)
@@ -374,9 +353,7 @@ if nav_page == "📊 Executive KPI Overview":
     appt_cols = [c for c in ["appointment_id", "patient_id", "doctor_id", "appointment_date", "visit_type", "status"] if c in f_appts.columns]
     st.dataframe(f_appts.head(15)[appt_cols], use_container_width=True)
 
-# -----------------------------------------------------------------------------
 # PAGE 2: PATIENT 360 VIEW
-# -----------------------------------------------------------------------------
 elif nav_page == "👤 Patient 360 View":
     st.markdown('<div class="main-header">Patient 360 Longitudinal Profile</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Holistic 360-degree patient view integrating demographics, visit timelines, lab trends, and active regimens.</div>', unsafe_allow_html=True)
@@ -463,9 +440,7 @@ elif nav_page == "👤 Patient 360 View":
                 else:
                     st.info("No appointment encounters found for this patient.")
 
-# -----------------------------------------------------------------------------
 # PAGE 3: HIGH-RISK PATIENT ALERTS
-# -----------------------------------------------------------------------------
 elif nav_page == "🚨 High-Risk Patient Alerts":
     st.markdown('<div class="main-header">High-Risk Patient Triage & Clinical Alerts</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Automated rule-based risk classification dynamically reflecting active department & demographic filters.</div>', unsafe_allow_html=True)
@@ -496,9 +471,7 @@ elif nav_page == "🚨 High-Risk Patient Alerts":
     avail_cols = [c for c in desired_cols if c in high_risk_pats.columns]
     st.dataframe(high_risk_pats[avail_cols], use_container_width=True)
 
-# -----------------------------------------------------------------------------
 # PAGE 4: DOCTOR PERFORMANCE
-# -----------------------------------------------------------------------------
 elif nav_page == "👨‍⚕️ Doctor Performance":
     st.markdown('<div class="main-header">Doctor & Specialty Performance Analytics</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Operational KPIs monitoring completion rate, no-show rate, and cancellation volume across filtered departments.</div>', unsafe_allow_html=True)
@@ -529,9 +502,7 @@ elif nav_page == "👨‍⚕️ Doctor Performance":
     sort_col = "lifetime_appointments" if "lifetime_appointments" in f_doctors.columns else doc_cols[0]
     st.dataframe(f_doctors[doc_cols].sort_values(sort_col, ascending=False), use_container_width=True)
 
-# -----------------------------------------------------------------------------
 # PAGE 5: LAB ANALYTICS & MONITORING
-# -----------------------------------------------------------------------------
 elif nav_page == "🧪 Lab Analytics & Monitoring":
     st.markdown('<div class="main-header">Laboratory Surveillance & Test Severity Trends</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Diagnostic test distribution, abnormal rate trends, and clinical outlier detection across filtered tests and cohorts.</div>', unsafe_allow_html=True)
@@ -564,9 +535,7 @@ elif nav_page == "🧪 Lab Analytics & Monitoring":
     else:
         st.info("No laboratory tests match the active filters.")
 
-# -----------------------------------------------------------------------------
 # PAGE 6: SME BUSINESS USE CASES
-# -----------------------------------------------------------------------------
 elif nav_page == "💡 SME Business Use Cases":
     st.markdown('<div class="main-header">SME Business Value & Healthcare Organization Impact</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Industry-grade use cases delivering measurable clinical outcome improvements and financial recovery.</div>', unsafe_allow_html=True)

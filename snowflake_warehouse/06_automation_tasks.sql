@@ -1,7 +1,3 @@
--- ============================================================================
--- Health360 Snowflake Architecture: Script 06 - Automated Tasks & Monitoring
--- ============================================================================
-
 USE ROLE ACCOUNTADMIN;
 GRANT EXECUTE TASK ON ACCOUNT TO ROLE ROLE_HEALTH360_ENGINEER;
 
@@ -10,9 +6,7 @@ USE WAREHOUSE WH_HEALTH360_XS;
 USE DATABASE HEALTH360;
 USE SCHEMA RAW;
 
--- ----------------------------------------------------------------------------
 -- 1. ROOT TASK: DAILY INGESTION TASK
--- ----------------------------------------------------------------------------
 CREATE OR REPLACE TASK TSK_DAILY_INGESTION
     WAREHOUSE = WH_HEALTH360_XS
     SCHEDULE = 'USING CRON 0 2 * * * America/New_York' -- Every day at 2:00 AM
@@ -20,9 +14,7 @@ CREATE OR REPLACE TASK TSK_DAILY_INGESTION
 AS
     CALL SP_LOAD_RAW_DATA('AUTOMATED_DAILY_BATCH');
 
--- ----------------------------------------------------------------------------
 -- 2. DOWNSTREAM CHILD TASK: PIPELINE AUDIT & INTEGRITY CHECK
--- ----------------------------------------------------------------------------
 CREATE OR REPLACE TASK TSK_PIPELINE_HEALTH_CHECK
     WAREHOUSE = WH_HEALTH360_XS
     AFTER TSK_DAILY_INGESTION
@@ -48,13 +40,10 @@ AS
 ALTER TASK TSK_PIPELINE_HEALTH_CHECK RESUME;
 ALTER TASK TSK_DAILY_INGESTION RESUME;
 
--- Manual Execution Trigger for Testing:
--- EXECUTE TASK TSK_DAILY_INGESTION;
 
 
--- ============================================================================
+
 -- 3. PIPELINE MONITORING & WAREHOUSE CREDIT CONSUMPTION QUERIES
--- ============================================================================
 
 -- Query A: Inspect Task Execution History (Last 24 Hours)
 SELECT 

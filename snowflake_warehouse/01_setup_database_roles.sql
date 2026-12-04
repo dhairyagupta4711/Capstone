@@ -1,13 +1,7 @@
--- ============================================================================
--- Health360 Snowflake Architecture: Script 01 - Roles, Warehouse, DB, & Schemas
--- ============================================================================
 
--- Use ACCOUNTADMIN or SECURITYADMIN to initialize RBAC hierarchy
 USE ROLE ACCOUNTADMIN;
 
--- ----------------------------------------------------------------------------
--- 1. ROLES DEFINITION
--- ----------------------------------------------------------------------------
+
 CREATE ROLE IF NOT EXISTS ROLE_HEALTH360_ADMIN
     COMMENT = 'Full administrative control over Health360 data assets and pipelines';
 
@@ -22,9 +16,7 @@ GRANT ROLE ROLE_HEALTH360_ANALYST TO ROLE ROLE_HEALTH360_ENGINEER;
 GRANT ROLE ROLE_HEALTH360_ENGINEER TO ROLE ROLE_HEALTH360_ADMIN;
 GRANT ROLE ROLE_HEALTH360_ADMIN TO ROLE SYSADMIN;
 
--- ----------------------------------------------------------------------------
--- 2. VIRTUAL WAREHOUSE CREATION
--- ----------------------------------------------------------------------------
+-- Virtual Warehouse
 CREATE WAREHOUSE IF NOT EXISTS WH_HEALTH360_XS
     WITH WAREHOUSE_SIZE = 'X-SMALL'
     AUTO_SUSPEND = 60
@@ -39,9 +31,7 @@ CREATE WAREHOUSE IF NOT EXISTS WH_HEALTH360_XS
 GRANT USAGE, OPERATE ON WAREHOUSE WH_HEALTH360_XS TO ROLE ROLE_HEALTH360_ENGINEER;
 GRANT USAGE ON WAREHOUSE WH_HEALTH360_XS TO ROLE ROLE_HEALTH360_ANALYST;
 
--- ----------------------------------------------------------------------------
--- 3. DATABASE AND SCHEMA CREATION
--- ----------------------------------------------------------------------------
+-- Database and schema creation
 CREATE DATABASE IF NOT EXISTS HEALTH360
     DATA_RETENTION_TIME_IN_DAYS = 1
     COMMENT = 'Enterprise Healthcare Analytics & Patient 360 Repository';
@@ -65,9 +55,8 @@ CREATE SCHEMA IF NOT EXISTS MARTS
     DATA_RETENTION_TIME_IN_DAYS = 1
     COMMENT = 'Production star schema (Dimensions and Facts) serving Streamlit and BI tools';
 
--- ----------------------------------------------------------------------------
--- 4. GRANULAR PRIVILEGES & ACCESS CONTROL
--- ----------------------------------------------------------------------------
+-- Granular privileges and access control
+
 -- Health360 Engineer: Full Read/Write on DB and all Schemas
 GRANT USAGE ON DATABASE HEALTH360 TO ROLE ROLE_HEALTH360_ENGINEER;
 GRANT USAGE, CREATE TABLE, CREATE VIEW, CREATE STAGE, CREATE FILE FORMAT, CREATE PROCEDURE, CREATE TASK 

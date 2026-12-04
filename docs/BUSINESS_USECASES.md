@@ -1,4 +1,4 @@
-# Health360 SME Business Use Cases & Organizational Impact
+# Health360 Business Use Cases & Organizational Impact
 
 ## Executive Summary
 In healthcare data engineering, pipelines must deliver more than basic dashboards—they must drive **clinical risk reduction, operational capacity optimization, and financial revenue protection**. 

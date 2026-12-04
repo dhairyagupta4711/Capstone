@@ -1,18 +1,10 @@
--- ============================================================================
--- Health360 Snowflake Architecture: Script 07 - SME Business Analytics Views
--- ============================================================================
-
 USE ROLE ROLE_HEALTH360_ANALYST;
 USE WAREHOUSE WH_HEALTH360_XS;
 USE DATABASE HEALTH360;
 USE SCHEMA MARTS;
 
--- ----------------------------------------------------------------------------
 -- USE CASE 1: CHRONIC CARE GAP & PROACTIVE CLINICAL INTERVENTION ENGINE
--- ----------------------------------------------------------------------------
--- Business Problem: Patients with chronic conditions (Diabetes, Hypertension, Renal)
--- who miss routine monitoring (last visit > 90 days ago) suffer severe avoidable 
--- emergency readmissions, costing hospitals millions in uncompensated care.
+
 CREATE OR REPLACE VIEW VW_CHRONIC_CARE_GAP_ALERTS AS
 WITH latest_labs AS (
     SELECT 
@@ -65,11 +57,8 @@ LEFT JOIN (SELECT * FROM latest_labs WHERE test_type = 'Blood Pressure Systolic'
 WHERE p.days_since_last_visit > 60 OR p.risk_level = 'HIGH';
 
 
--- ----------------------------------------------------------------------------
 -- USE CASE 2: CLINIC REVENUE LEAKAGE & OPTIMAL OVERBOOKING PREDICTOR
--- ----------------------------------------------------------------------------
--- Business Problem: Patient no-shows and late cancellations result in idle doctor hours,
--- wasted clinic capacity, and direct top-line revenue leakage.
+
 CREATE OR REPLACE VIEW VW_CLINIC_REVENUE_LEAKAGE AS
 WITH dept_stats AS (
     SELECT 
@@ -114,11 +103,8 @@ SELECT
 FROM dept_stats;
 
 
--- ----------------------------------------------------------------------------
 -- USE CASE 3: GERIATRIC POLYPHARMACY & ADVERSE DRUG EVENT RISK MONITOR
--- ----------------------------------------------------------------------------
--- Business Problem: Elderly patients (65+) on 4+ concurrent medications face high 
--- risks of drug-drug interactions, accidental falls, and organ toxicity.
+
 CREATE OR REPLACE VIEW VW_GERIATRIC_POLYPHARMACY_RISK AS
 WITH active_patient_meds AS (
     SELECT 

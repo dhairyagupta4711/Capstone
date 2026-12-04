@@ -124,11 +124,19 @@ def enrich_single_patient(pat: Dict[str, Any]) -> Dict[str, Any]:
     pat["smoking_status"] = ["Non-Smoker", "Former Smoker", "Non-Smoker", "Occasional Smoker"][id_num % 4]
     pat["emergency_contact"] = f"+1 (555) {100 + (id_num % 899)}-{1000 + (id_num % 8999)}"
 
-    # 5. Clean First / Last Name
-    if ("first_name" not in pat or not pat["first_name"]) and ("name" in pat and pat["name"]):
-        parts = str(pat["name"]).split()
-        pat["first_name"] = parts[0] if parts else "Unknown"
-        pat["last_name"] = " ".join(parts[1:]) if len(parts) > 1 else "Patient"
+    # 5. Clean First / Last / Full Name (Handling Snowflake 'patient_name' or CSV 'name')
+    raw_name = pat.get("patient_name") or pat.get("name") or pat.get("full_name") or ""
+    if not pat.get("first_name") or not pat.get("last_name"):
+        if raw_name:
+            parts = str(raw_name).strip().split()
+            pat["first_name"] = parts[0] if parts else "Patient"
+            pat["last_name"] = " ".join(parts[1:]) if len(parts) > 1 else str(pat_id)
+        else:
+            pat["first_name"] = "Patient"
+            pat["last_name"] = str(pat_id)
+
+    pat["full_name"] = f"{pat.get('first_name', '')} {pat.get('last_name', '')}".strip() or str(raw_name) or f"Patient {pat_id}"
+    pat["patient_name"] = pat["full_name"]
 
     return pat
 

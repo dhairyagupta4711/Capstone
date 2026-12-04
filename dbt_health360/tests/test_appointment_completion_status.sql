@@ -1,6 +1,3 @@
--- Test: Ensures that completed appointments have valid non-null patient and doctor linkages
--- and appointment_date is not in the distant future.
-
 select
     appointment_id,
     patient_id,

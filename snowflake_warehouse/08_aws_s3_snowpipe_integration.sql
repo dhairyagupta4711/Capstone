@@ -1,13 +1,6 @@
--- ============================================================================
--- Health360 Snowflake Architecture: Script 08 - AWS S3 & Snowpipe Auto-Ingest
--- ============================================================================
-
 USE ROLE ACCOUNTADMIN;
 
--- ----------------------------------------------------------------------------
 -- 1. AWS S3 STORAGE INTEGRATION
--- ----------------------------------------------------------------------------
--- This establishes a secure, credential-less IAM trust relationship between Snowflake and AWS S3
 CREATE OR REPLACE STORAGE INTEGRATION S3_HEALTH360_STORAGE_INT
     TYPE = EXTERNAL_STAGE
     STORAGE_PROVIDER = 'S3'

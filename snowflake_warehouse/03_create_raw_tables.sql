@@ -1,15 +1,10 @@
--- ============================================================================
--- Health360 Snowflake Architecture: Script 03 - RAW Schema Table DDLs
--- ============================================================================
-
 USE ROLE ROLE_HEALTH360_ENGINEER;
 USE WAREHOUSE WH_HEALTH360_XS;
 USE DATABASE HEALTH360;
 USE SCHEMA RAW;
 
--- ----------------------------------------------------------------------------
--- 1. RAW_PATIENTS
--- ----------------------------------------------------------------------------
+
+-- RAW_PATIENTS
 CREATE OR REPLACE TABLE RAW_PATIENTS (
     PATIENT_ID          VARCHAR(50),
     NAME                VARCHAR(150),
@@ -23,9 +18,8 @@ CREATE OR REPLACE TABLE RAW_PATIENTS (
 )
 COMMENT = 'Raw landing table for patient demographic and insurance records';
 
--- ----------------------------------------------------------------------------
--- 2. RAW_DOCTORS
--- ----------------------------------------------------------------------------
+
+-- RAW_DOCTORS
 CREATE OR REPLACE TABLE RAW_DOCTORS (
     DOCTOR_ID           VARCHAR(50),
     NAME                VARCHAR(150),
@@ -36,9 +30,7 @@ CREATE OR REPLACE TABLE RAW_DOCTORS (
 )
 COMMENT = 'Raw landing table for clinical providers and specialist assignments';
 
--- ----------------------------------------------------------------------------
--- 3. RAW_APPOINTMENTS
--- ----------------------------------------------------------------------------
+-- RAW_APPOINTMENTS
 CREATE OR REPLACE TABLE RAW_APPOINTMENTS (
     APPOINTMENT_ID      VARCHAR(50),
     PATIENT_ID          VARCHAR(50),
@@ -51,9 +43,8 @@ CREATE OR REPLACE TABLE RAW_APPOINTMENTS (
 )
 COMMENT = 'Raw landing table for outpatient encounters, visit types, and attendance statuses';
 
--- ----------------------------------------------------------------------------
--- 4. RAW_LAB_RESULTS
--- ----------------------------------------------------------------------------
+
+-- RAW_LAB_RESULTS
 CREATE OR REPLACE TABLE RAW_LAB_RESULTS (
     LAB_RESULT_ID       VARCHAR(50),
     PATIENT_ID          VARCHAR(50),
@@ -69,9 +60,8 @@ CREATE OR REPLACE TABLE RAW_LAB_RESULTS (
 )
 COMMENT = 'Raw landing table for laboratory tests, quantitative values, and reference limits';
 
--- ----------------------------------------------------------------------------
--- 5. RAW_PRESCRIPTIONS
--- ----------------------------------------------------------------------------
+
+-- RAW_PRESCRIPTIONS
 CREATE OR REPLACE TABLE RAW_PRESCRIPTIONS (
     PRESCRIPTION_ID     VARCHAR(50),
     PATIENT_ID          VARCHAR(50),

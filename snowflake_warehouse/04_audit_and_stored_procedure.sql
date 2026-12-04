@@ -1,15 +1,9 @@
--- ============================================================================
--- Health360 Snowflake Architecture: Script 04 - Audit Log & Stored Procedure
--- ============================================================================
-
 USE ROLE ROLE_HEALTH360_ENGINEER;
 USE WAREHOUSE WH_HEALTH360_XS;
 USE DATABASE HEALTH360;
 USE SCHEMA RAW;
 
--- ----------------------------------------------------------------------------
--- 1. AUDIT LOGGING TABLE
--- ----------------------------------------------------------------------------
+-- Audit Logging Table
 CREATE TABLE IF NOT EXISTS AUDIT_LOG (
     LOG_ID              NUMBER AUTOINCREMENT START 1 INCREMENT 1,
     TABLE_NAME          VARCHAR(100),
@@ -26,9 +20,8 @@ CREATE TABLE IF NOT EXISTS AUDIT_LOG (
 )
 COMMENT = 'Centralized audit log tracking ingestion runs, file metrics, row throughput, and exceptions';
 
--- ----------------------------------------------------------------------------
--- 2. STORED PROCEDURE FOR AUTOMATED RAW INGESTION & AUDITING
--- ----------------------------------------------------------------------------
+
+-- Stored procedure for automated raw intestion and auditing
 CREATE OR REPLACE PROCEDURE SP_LOAD_RAW_DATA(BATCH_NAME VARCHAR)
 RETURNS VARCHAR
 LANGUAGE SQL
@@ -45,9 +38,9 @@ DECLARE
     v_error_msg         VARCHAR := NULL;
     v_result_summary    VARCHAR := '';
 BEGIN
-    ---------------------------------------------------------------------------
-    -- 1. LOAD RAW_PATIENTS
-    ---------------------------------------------------------------------------
+
+    -- LOAD RAW_PATIENTS
+    
     v_start_time := CURRENT_TIMESTAMP();
     BEGIN
         COPY INTO RAW_PATIENTS (PATIENT_ID, NAME, DATE_OF_BIRTH, GENDER, CITY, INSURANCE_PROVIDER, REGISTRATION_DATE, _LOADED_AT, _SOURCE_FILE)
@@ -84,9 +77,7 @@ BEGIN
             v_result_summary := v_result_summary || 'PATIENTS: FAILED (' || SQLERRM || '); ';
     END;
 
-    ---------------------------------------------------------------------------
-    -- 2. LOAD RAW_DOCTORS
-    ---------------------------------------------------------------------------
+    -- LOAD RAW_DOCTORS
     v_start_time := CURRENT_TIMESTAMP();
     BEGIN
         COPY INTO RAW_DOCTORS (DOCTOR_ID, NAME, SPECIALTY, DEPARTMENT, _LOADED_AT, _SOURCE_FILE)
@@ -118,9 +109,7 @@ BEGIN
             v_result_summary := v_result_summary || 'DOCTORS: FAILED; ';
     END;
 
-    ---------------------------------------------------------------------------
-    -- 3. LOAD RAW_APPOINTMENTS
-    ---------------------------------------------------------------------------
+    -- LOAD RAW_APPOINTMENTS
     v_start_time := CURRENT_TIMESTAMP();
     BEGIN
         COPY INTO RAW_APPOINTMENTS (APPOINTMENT_ID, PATIENT_ID, DOCTOR_ID, APPOINTMENT_DATE, VISIT_TYPE, STATUS, _LOADED_AT, _SOURCE_FILE)
@@ -152,9 +141,7 @@ BEGIN
             v_result_summary := v_result_summary || 'APPOINTMENTS: FAILED; ';
     END;
 
-    ---------------------------------------------------------------------------
-    -- 4. LOAD RAW_LAB_RESULTS
-    ---------------------------------------------------------------------------
+    -- LOAD RAW_LAB_RESULTS
     v_start_time := CURRENT_TIMESTAMP();
     BEGIN
         COPY INTO RAW_LAB_RESULTS (LAB_RESULT_ID, PATIENT_ID, APPOINTMENT_ID, TEST_TYPE, RESULT_VALUE, UNIT, NORMAL_RANGE_MIN, NORMAL_RANGE_MAX, TEST_DATE, _LOADED_AT, _SOURCE_FILE)
@@ -186,9 +173,7 @@ BEGIN
             v_result_summary := v_result_summary || 'LAB_RESULTS: FAILED; ';
     END;
 
-    ---------------------------------------------------------------------------
-    -- 5. LOAD RAW_PRESCRIPTIONS
-    ---------------------------------------------------------------------------
+    -- LOAD RAW_PRESCRIPTIONS
     v_start_time := CURRENT_TIMESTAMP();
     BEGIN
         COPY INTO RAW_PRESCRIPTIONS (PRESCRIPTION_ID, PATIENT_ID, DOCTOR_ID, APPOINTMENT_ID, MEDICATION, DOSAGE, DURATION_IN_DAYS, PRESCRIPTION_DATE, _LOADED_AT, _SOURCE_FILE)
@@ -224,6 +209,3 @@ BEGIN
 END;
 $$;
 
--- Example invocation:
--- CALL SP_LOAD_RAW_DATA('BATCH_1_INITIAL_LOAD');
--- SELECT * FROM AUDIT_LOG ORDER BY LOG_ID DESC;

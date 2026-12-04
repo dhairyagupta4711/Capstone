@@ -283,12 +283,12 @@ export default function App() {
               <Activity className="w-10 h-10 text-blue-600" />
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Health360 Portal</h1>
-            <p className="text-xs text-slate-500 mt-1">Enterprise Clinical Directory & Snowflake dbt Platform</p>
+            <p className="text-xs text-slate-500 mt-1">Enterprise Clinical Directory</p>
           </div>
 
           {/* Quick Demo Switcher */}
           <div className="mb-5 p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <p className="text-xs font-semibold text-slate-600 mb-2 text-center">Quick Demo Login Presets:</p>
+            <p className="text-xs font-semibold text-slate-600 mb-2 text-center">Login</p>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
@@ -356,9 +356,7 @@ export default function App() {
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t text-center text-xs text-slate-400">
-            <span>Powered by Snowflake RAW + dbt Core + Streamlit</span>
-          </div>
+         
         </div>
       </div>
     );
@@ -389,7 +387,7 @@ export default function App() {
           {/* Center Pipeline Status Badge */}
           <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-slate-50 border rounded-full text-xs">
             <Database className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-slate-600">dbt Pipeline:</span>
+            <span className="text-slate-600">Pipeline:</span>
             {pipelineStatus.status === 'running' ? (
               <span className="flex items-center gap-1 text-amber-600 font-semibold">
                 <RefreshCw className="w-3 h-3 animate-spin" /> Transforming...
@@ -469,7 +467,7 @@ export default function App() {
               onClick={() => setActiveTab('pipeline')}
               className={`py-3 px-4 text-xs font-semibold border-b-2 flex items-center gap-2 transition ${activeTab === 'pipeline' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             >
-              <Database className="w-4 h-4" /> Snowflake & dbt Monitor
+              <Database className="w-4 h-4" /> Pipeline Monitor
             </button>
           )}
         </div>
@@ -490,7 +488,6 @@ export default function App() {
                     {patients.length} Patients
                   </span>
                 </div>
-                <p className="text-xs text-slate-500">Live clinical repository synchronized with Snowflake MARTS</p>
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative">
@@ -544,7 +541,7 @@ export default function App() {
                         <tr key={pat.patient_id} className="hover:bg-blue-50/40 transition">
                           <td className="px-4 py-3 font-mono font-medium text-blue-600">{pat.patient_id}</td>
                           <td className="px-4 py-3 font-semibold text-slate-900">
-                            {pat.first_name} {pat.last_name}
+                            {pat.full_name || pat.patient_name || `${pat.first_name || ''} ${pat.last_name || ''}`.trim() || `Patient ${pat.patient_id}`}
                           </td>
                           <td className="px-4 py-3">{pat.age || 40} yrs • {pat.gender}</td>
                           <td className="px-4 py-3">{pat.city || 'N/A'}</td>
@@ -652,7 +649,7 @@ export default function App() {
                         </span>
                       </div>
                       <h3 className="text-2xl font-extrabold text-slate-900 mt-2">
-                        {patientDetail.profile.first_name} {patientDetail.profile.last_name}
+                        {patientDetail.profile.full_name || patientDetail.profile.patient_name || `${patientDetail.profile.first_name || ''} ${patientDetail.profile.last_name || ''}`.trim() || `Patient ${patientDetail.profile.patient_id}`}
                       </h3>
                       <p className="text-xs font-semibold text-blue-700 mt-0.5 flex items-center gap-1.5">
                         <Stethoscope className="w-3.5 h-3.5" /> Primary Diagnosis: {patientDetail.profile.primary_condition || 'Routine Outpatient Care'}
@@ -802,7 +799,7 @@ export default function App() {
             <div>
               <h2 className="text-xl font-bold text-slate-900">Register Patient Record</h2>
               <p className="text-xs text-slate-500 mt-1">
-                Enter available patient details. Fields not yet known (contact, lab orders) can remain blank (saved as NULL in Snowflake).
+                Enter available patient details. Fields not yet known (contact, lab orders) can remain blank.
               </p>
             </div>
 
@@ -966,7 +963,7 @@ export default function App() {
             <div>
               <h2 className="text-xl font-bold text-slate-900">Bulk CSV Ingestion</h2>
               <p className="text-xs text-slate-500 mt-1">
-                Upload clinical data files. Records are appended to Snowflake RAW and dbt build triggers automatically without cloud dependencies.
+                Upload clinical data files.
               </p>
             </div>
 
@@ -1194,8 +1191,8 @@ export default function App() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Snowflake & dbt Core Pipeline Monitor</h2>
-                <p className="text-xs text-slate-500">Live execution monitor for local dbt build transformations</p>
+                <h2 className="text-xl font-bold text-slate-900">Core Pipeline Monitor</h2>
+                <p className="text-xs text-slate-500">Live execution monitor</p>
               </div>
               <button
                 onClick={handleTriggerDbtManual}
@@ -1203,7 +1200,7 @@ export default function App() {
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-2 shadow transition disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshingPipeline ? 'animate-spin' : ''}`} />
-                <span>Rebuild dbt Marts</span>
+                <span>Rebuild</span>
               </button>
             </div>
 

@@ -1,6 +1,3 @@
--- Test: Ensures that prescription durations are strictly positive (> 0 days).
--- Returns any anomalous records with negative or zero duration.
-
 select
     prescription_id,
     patient_id,
