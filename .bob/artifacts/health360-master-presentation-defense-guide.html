@@ -1,0 +1,232 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Health360 Master Presentation &amp; Project Defense Guide</title>
+  <style>
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #1f2328;
+      background: #ffffff;
+      margin: 0;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .header {
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1f2328;
+      margin: 0 0 8px 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      background: #f0f6fe;
+      color: #2572dc;
+      border: 1px solid #c2dffa;
+      margin-right: 6px;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1f2328;
+      margin: 24px 0 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1f2328;
+      margin: 16px 0 6px 0;
+    }
+    p {
+      margin: 0 0 12px 0;
+    }
+    .card {
+      background: #f7f8fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card-accent {
+      border-left: 4px solid #3b82d4;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f7f8fa;
+      font-weight: 600;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      background: #f1f3f5;
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #57606a;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 16px;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">Healthcare Analytics</span>
+      <span class="badge">Snowflake DW</span>
+      <span class="badge">dbt Core (73/73 Tests)</span>
+      <span class="badge">React + FastAPI</span>
+      <span class="badge">Streamlit</span>
+      <h1>Health360: Master Presentation &amp; Defense Guide</h1>
+      <p style="color:#57606a;margin:0">Comprehensive presentation blueprint, architecture breakdown, live demo walkthrough, and Q&amp;A defense playbook.</p>
+    </div>
+
+    <h2>1. 30-Second Elevator Pitch</h2>
+    <div class="card card-accent">
+      <p><em>"Health360 is an enterprise healthcare data platform that unifies clinical silos—patients, provider encounters, laboratory diagnostics, and pharmacy orders—into a governed Patient 360 data warehouse on Snowflake. Powered by dbt Core (with 73/73 tests passing), AWS cloud integration, and a role-based React + FastAPI web portal with embedded Streamlit analytics, it automates chronic care gap interventions, clinic revenue loss recovery, and geriatric polypharmacy alerts."</em></p>
+    </div>
+
+    <h2>2. End-to-End System Architecture</h2>
+    <div class="card">
+      <p><strong>1. Ingestion Layer:</strong> Synthetic Batch 1 baseline (1,000 patients, 50 doctors, 3,116 visits, 3,604 lab results, 3,522 prescriptions) and Batch 2 CDC feeds land via AWS S3 / Web Portal.</p>
+      <p><strong>2. Landing (RAW Layer):</strong> Staged into Snowflake <code>RAW</code> schema via <code>SP_LOAD_RAW_DATA</code> with automatic execution auditing in <code>RAW.AUDIT_LOG</code>.</p>
+      <p><strong>3. Transformation (dbt Core ELT):</strong></p>
+      <ul>
+        <li><code>STAGING</code> (Views): Normalizes types, names, and formats (<code>stg_patients</code>, <code>stg_doctors</code>, etc.).</li>
+        <li><code>INTERMEDIATE</code> (Tables): Derives lab normality flags, visit recency, care gap alerts, and composite risk scoring (<code>LOW</code>, <code>MEDIUM</code>, <code>HIGH</code>).</li>
+        <li><code>MARTS</code> (Star Schema): Builds production dimensions (<code>DIM_PATIENTS</code>, <code>DIM_DOCTORS</code>) and fact tables (<code>FCT_APPOINTMENTS</code>, <code>FCT_LAB_RESULTS</code>, <code>FCT_PRESCRIPTIONS</code>, <code>FCT_PATIENT_360_SUMMARY</code>, <code>FCT_CLINIC_REVENUE_LOSS</code>).</li>
+        <li><code>SNAPSHOTS</code> (SCD Type 2): Tracks patient and doctor attribute changes over time (<code>snap_patients</code>, <code>snap_doctors</code>).</li>
+      </ul>
+      <p><strong>4. Application &amp; Analytics Layer:</strong> React Web Portal with JWT Auth and HIPAA Row-Level Security, FastAPI backend with async dbt runner, and embedded Streamlit in Snowflake dashboard.</p>
+    </div>
+
+    <h2>3. The 3 SME Business Use Cases</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Use Case</th>
+          <th>Clinical / Operational Logic</th>
+          <th>Organizational Value &amp; ROI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Chronic Care Gap Interventions</strong></td>
+          <td>Flags uncontrolled diabetic (HbA1c ≥ 8.0%) or hypertensive (Systolic BP ≥ 140 mmHg) patients overdue for visit (&gt;90 days).</td>
+          <td>Prevents costly emergency department admissions and acute cardiac/renal hospitalizations.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Clinic Revenue Loss &amp; Overbooking</strong></td>
+          <td>Quantifies lost consultation revenue by department from no-shows and cancellations.</td>
+          <td>Dynamically calculates recommended slot overbooking buffers (+15%) to maintain 100% provider utilization.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Geriatric Polypharmacy Protection</strong></td>
+          <td>Detects elderly patients (age ≥ 60) prescribed ≥ 5 concurrent active medications.</td>
+          <td>Prevents adverse drug interactions (ADEs) through mandatory clinical pharmacist medication therapy review.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Role-Based Access Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Sample Login</th>
+          <th>Capabilities &amp; Permissions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Doctor</strong></td>
+          <td><code>dr.smith</code> / <code>Doctor@Health360</code> (or <code>doc_0001</code> to <code>doc_0050</code>)</td>
+          <td>Full CRUD on all 1,000+ patients, Inspect 360 deep dive, partial record entry (NULLs allowed), bulk CSV upload, manual/auto dbt build.</td>
+        </tr>
+        <tr>
+          <td><strong>Nurse</strong></td>
+          <td><code>nurse.sarah</code> / <code>Nurse@Health360</code></td>
+          <td>Full clinical directory access, triage vitals logging, CSV upload, patient registration.</td>
+        </tr>
+        <tr>
+          <td><strong>Patient</strong></td>
+          <td><code>pat.john</code> / <code>Patient@Health360</code></td>
+          <td><strong>Row-Level Security (RLS)</strong>: Strictly restricted to their own medical record (<code>PAT_00001</code>), vitals, lab reports, and medication schedule.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Live Demonstration Sequence</h2>
+    <div class="card">
+      <ol style="margin:0;padding-left:20px">
+        <li><strong>Doctor Login:</strong> Log in as <code>dr.smith</code>. Demonstrate the 1,000-patient directory, search bar, and 20-row pagination.</li>
+        <li><strong>Inspect 360 Deep Dive:</strong> Click "Inspect 360" on <code>PAT_00001</code> to show Blood Group (<code>A+</code>), Primary Condition (<em>Essential Hypertension</em>), Vitals Panel, Lab Biomarkers, Active Prescriptions, and Encounter History.</li>
+        <li><strong>Register Patient &amp; Auto dbt Build:</strong> Create a new patient with partial data. Show auto-generated credentials and point to the navbar showing the background <code>dbt build</code> trigger in real-time.</li>
+        <li><strong>Streamlit Analytics:</strong> Open the embedded Streamlit dashboard to show Executive KPIs, Provider Performance, and SME Business Impact views.</li>
+        <li><strong>Patient RLS Verification:</strong> Log in as <code>pat.john</code> to prove that patients can only view their own protected longitudinal profile.</li>
+      </ol>
+    </div>
+
+    <h2>6. Team Work Division (3 Members)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Core Track</th>
+          <th>Key Files &amp; Modules</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Member 1</strong></td>
+          <td>Cloud Infrastructure, Ingestion &amp; S3 Lake</td>
+          <td><code>data_generation/</code>, <code>aws_infrastructure/</code>, <code>snowflake_warehouse/02, 03, 04, 08</code></td>
+        </tr>
+        <tr>
+          <td><strong>Member 2</strong></td>
+          <td>Snowflake DW Architecture &amp; dbt Core ELT</td>
+          <td><code>snowflake_warehouse/01, 05</code>, <code>dbt_health360/models/</code>, <code>snapshots/</code>, <code>macros/</code></td>
+        </tr>
+        <tr>
+          <td><strong>Member 3</strong></td>
+          <td>Web Portal, Streamlit UI, Testing &amp; Docs</td>
+          <td><code>web_portal/</code>, <code>streamlit_dashboard/</code>, <code>snowflake_warehouse/06, 07</code>, <code>tests/</code>, <code>docs/</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      Made with IBM Bob
+    </div>
+  </div>
+</body>
+</html>
