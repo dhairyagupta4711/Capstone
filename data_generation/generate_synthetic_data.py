@@ -7,10 +7,19 @@ Produces: Patients, Doctors, Appointments, Lab Results, Prescriptions.
 import os
 import random
 import csv
+import argparse
 from datetime import datetime, timedelta
 
 # Set seeds for reproducibility
 random.seed(42)
+# Separate generator for defect injection so the clean data is identical with or without defects
+defect_rng = random.Random(7)
+
+# Batch size (number of Batch 1 patients). Everything else scales from this.
+# Override: python generate_synthetic_data.py --patients 50000
+N_PATIENTS = 10000
+INJECT_DEFECTS = True        # nulls, bad formats, variants, duplicates (all cleanable by dbt staging)
+INJECT_HARD_DEFECTS = False  # orphan keys, negative durations, inverted ranges (make dbt tests FAIL)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BATCH_1_DIR = os.path.join(BASE_DIR, "batch_1")
@@ -80,6 +89,126 @@ def random_date(start_date, end_date):
     random_second = random.randrange(int_delta)
     return start_date + timedelta(seconds=random_second)
 
+# -------------------------------------------------------------
+# DEFECT INJECTION (simulates dirty real-world source data)
+# -------------------------------------------------------------
+def _pick(rules, value):
+    """rules = [(probability, fn), ...]. At most one rule fires per value."""
+    r = defect_rng.random()
+    acc = 0.0
+    for prob, fn in rules:
+        acc += prob
+        if r < acc:
+            return fn(value)
+    return value
+
+
+def inject_defects(rows, column_rules, dup_rate=0.01, hard_fn=None):
+    """Returns a new list of rows with defects. Primary keys are never corrupted,
+    so staging can still dedupe and join."""
+    if not INJECT_DEFECTS:
+        return rows
+    out = []
+    for row in rows:
+        row = dict(row)
+        for col, rules in column_rules.items():
+            row[col] = _pick(rules, row[col])
+        if INJECT_HARD_DEFECTS and hard_fn:
+            hard_fn(row)
+        out.append(row)
+        if defect_rng.random() < dup_rate:
+            out.append(dict(row))  # exact duplicate row (staging keeps one per id)
+    return out
+
+
+NULL = lambda v: ""
+BAD_DATES = ["unknown", "31/02/1990", "1990-13-45", "N/A", "0000-00-00", "tbd"]
+BAD_NUMS = ["N/A", "pending", "abc", "--", "ND"]
+bad_date = lambda v: defect_rng.choice(BAD_DATES)
+bad_num = lambda v: defect_rng.choice(BAD_NUMS)
+messy_case = lambda v: defect_rng.choice([str(v).upper(), str(v).lower(), "  " + str(v) + "  ", str(v) + " "])
+GENDER_VARIANTS = {"Male": ["M", "male", "MALE", "m", " Male "],
+                   "Female": ["F", "female", "FEMALE", "f", " Female "],
+                   "Other": ["other", "O", "Non-binary", "unknown"]}
+gender_variant = lambda v: defect_rng.choice(GENDER_VARIANTS.get(v, [v]))
+STATUS_VARIANTS = {"Completed": ["completed", "COMPLETED", "Complete", " Completed "],
+                   "No-show": ["no-show", "No Show", "noshow", "NO-SHOW"],
+                   "Cancelled": ["cancelled", "Canceled", "CANCELLED", "cancel"]}
+status_variant = lambda v: defect_rng.choice(STATUS_VARIANTS.get(v, [v]))
+
+
+def wrong_date_fmt(v):
+    v = str(v)
+    try:
+        return datetime.strptime(v[:10], "%Y-%m-%d").strftime("%d/%m/%Y") + v[10:]
+    except ValueError:
+        return v
+
+
+def to_float_outlier(v):
+    try:
+        return round(float(v) * defect_rng.choice([5, 10, 0.1]), 2)
+    except (TypeError, ValueError):
+        return v
+
+
+# Hard defects: these deliberately violate dbt tests / referential integrity
+def _hard_patient(r):
+    if defect_rng.random() < 0.003:
+        r["date_of_birth"] = "2090-01-01"   # future DOB -> negative age
+
+
+def _hard_appt(r):
+    if defect_rng.random() < 0.005:
+        r["doctor_id"] = ""                  # Completed visit with no doctor (fails singular test)
+    if defect_rng.random() < 0.004:
+        r["patient_id"] = "PAT_99999"        # orphan foreign key
+    if defect_rng.random() < 0.003:
+        r["status"] = "Rescheduled"          # not in accepted_values
+
+
+def _hard_lab(r):
+    if defect_rng.random() < 0.003:
+        r["normal_range_min"], r["normal_range_max"] = r["normal_range_max"], r["normal_range_min"]
+
+
+def _hard_rx(r):
+    if defect_rng.random() < 0.004:
+        r["duration_in_days"] = defect_rng.choice([0, -7, -30])
+
+
+PATIENT_RULES = {
+    "name": [(0.010, NULL), (0.020, messy_case)],
+    "date_of_birth": [(0.015, NULL), (0.010, bad_date), (0.010, wrong_date_fmt)],
+    "gender": [(0.020, NULL), (0.050, gender_variant)],
+    "city": [(0.020, NULL), (0.030, messy_case)],
+    "insurance_provider": [(0.050, NULL), (0.010, messy_case)],
+    "registration_date": [(0.010, NULL), (0.010, bad_date)],
+}
+DOCTOR_RULES = {
+    "specialty": [(0.100, messy_case)],
+    "department": [(0.100, messy_case)],
+}
+APPT_RULES = {
+    "appointment_date": [(0.010, NULL), (0.010, bad_date), (0.010, wrong_date_fmt)],
+    "visit_type": [(0.015, NULL), (0.030, messy_case)],
+    "status": [(0.080, status_variant)],
+}
+LAB_RULES = {
+    "result_value": [(0.020, NULL), (0.010, bad_num), (0.005, to_float_outlier)],
+    "unit": [(0.020, NULL)],
+    "normal_range_min": [(0.010, NULL)],
+    "normal_range_max": [(0.010, NULL)],
+    "test_date": [(0.010, NULL), (0.010, bad_date)],
+}
+RX_RULES = {
+    "dosage": [(0.020, NULL)],
+    "medication": [(0.015, NULL), (0.020, lambda v: "  " + str(v) + " ")],
+    "duration_in_days": [(0.030, NULL), (0.010, bad_num)],
+    "prescription_date": [(0.010, NULL), (0.010, bad_date)],
+}
+
+
 def generate_datasets():
     print("Generating Health360 Data: Batch 1 & Batch 2...")
     
@@ -104,7 +233,7 @@ def generate_datasets():
             doc_id += 1
 
     # -------------------------------------------------------------
-    # 2. PATIENTS (Batch 1: 1,000 patients)
+    # 2. PATIENTS (Batch 1: N_PATIENTS patients, default 10,000)
     # -------------------------------------------------------------
     patients_b1 = []
     high_risk_patient_ids = set() # ~10% high risk patients
@@ -112,7 +241,7 @@ def generate_datasets():
     start_reg = datetime(2023, 1, 1)
     end_reg = datetime(2024, 6, 30)
     
-    for p_id in range(1, 1001):
+    for p_id in range(1, N_PATIENTS + 1):
         pid_str = f"PAT_{p_id:05d}"
         gender = random.choice(["Male", "Female", "Other"])
         if gender == "Male":
@@ -260,17 +389,19 @@ def generate_datasets():
     # -------------------------------------------------------------
     # WRITE BATCH 1 FILES
     # -------------------------------------------------------------
-    def write_csv(filepath, rows, fieldnames):
+    def write_csv(filepath, rows, fieldnames, rules=None, hard_fn=None):
+        if rules:
+            rows = inject_defects(rows, rules, hard_fn=hard_fn)
         with open(filepath, mode="w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(rows)
             
-    write_csv(os.path.join(BATCH_1_DIR, "patients.csv"), patients_b1, ["patient_id", "name", "date_of_birth", "gender", "city", "insurance_provider", "registration_date"])
-    write_csv(os.path.join(BATCH_1_DIR, "doctors.csv"), doctors, ["doctor_id", "name", "specialty", "department"])
-    write_csv(os.path.join(BATCH_1_DIR, "appointments.csv"), appointments_b1, ["appointment_id", "patient_id", "doctor_id", "appointment_date", "visit_type", "status"])
-    write_csv(os.path.join(BATCH_1_DIR, "lab_results.csv"), lab_results_b1, ["lab_result_id", "patient_id", "appointment_id", "test_type", "result_value", "unit", "normal_range_min", "normal_range_max", "test_date"])
-    write_csv(os.path.join(BATCH_1_DIR, "prescriptions.csv"), prescriptions_b1, ["prescription_id", "patient_id", "doctor_id", "appointment_id", "medication", "dosage", "duration_in_days", "prescription_date"])
+    write_csv(os.path.join(BATCH_1_DIR, "patients.csv"), patients_b1, ["patient_id", "name", "date_of_birth", "gender", "city", "insurance_provider", "registration_date"], rules=PATIENT_RULES, hard_fn=_hard_patient)
+    write_csv(os.path.join(BATCH_1_DIR, "doctors.csv"), doctors, ["doctor_id", "name", "specialty", "department"], rules=DOCTOR_RULES)
+    write_csv(os.path.join(BATCH_1_DIR, "appointments.csv"), appointments_b1, ["appointment_id", "patient_id", "doctor_id", "appointment_date", "visit_type", "status"], rules=APPT_RULES, hard_fn=_hard_appt)
+    write_csv(os.path.join(BATCH_1_DIR, "lab_results.csv"), lab_results_b1, ["lab_result_id", "patient_id", "appointment_id", "test_type", "result_value", "unit", "normal_range_min", "normal_range_max", "test_date"], rules=LAB_RULES, hard_fn=_hard_lab)
+    write_csv(os.path.join(BATCH_1_DIR, "prescriptions.csv"), prescriptions_b1, ["prescription_id", "patient_id", "doctor_id", "appointment_id", "medication", "dosage", "duration_in_days", "prescription_date"], rules=RX_RULES, hard_fn=_hard_rx)
 
     print(f"Batch 1 generated successfully in {BATCH_1_DIR}")
     print(f" - Patients: {len(patients_b1)}")
@@ -292,7 +423,8 @@ def generate_datasets():
     
     patients_b2 = []
     # 1. Updated existing patients
-    updated_patients_sample = random.sample(patients_b1, 35)
+    n_updated = max(1, int(N_PATIENTS * 0.035))
+    updated_patients_sample = random.sample(patients_b1, n_updated)
     for p in updated_patients_sample:
         p_copy = dict(p)
         if random.random() < 0.5:
@@ -302,7 +434,8 @@ def generate_datasets():
         patients_b2.append(p_copy)
         
     # 2. Brand new patients in Batch 2
-    for p_id in range(1001, 1151):
+    n_new_b2 = int(N_PATIENTS * 0.15)
+    for p_id in range(N_PATIENTS + 1, N_PATIENTS + 1 + n_new_b2):
         pid_str = f"PAT_{p_id:05d}"
         gender = random.choice(["Male", "Female", "Other"])
         first = random.choice(FIRST_NAMES_M if gender == "Male" else FIRST_NAMES_F)
@@ -339,7 +472,7 @@ def generate_datasets():
     start_b2_appt = datetime(2024, 11, 1)
     end_b2_appt = datetime(2024, 12, 31)
     
-    all_active_pids = [p["patient_id"] for p in patients_b1[:300]] + [p["patient_id"] for p in patients_b2[35:]]
+    all_active_pids = [p["patient_id"] for p in patients_b1[:int(N_PATIENTS * 0.3)]] + [p["patient_id"] for p in patients_b2[n_updated:]]
     
     for pid in all_active_pids:
         if random.random() < 0.70: # 70% get an appointment in Batch 2
@@ -406,11 +539,11 @@ def generate_datasets():
                     })
                     rx_counter += 1
 
-    write_csv(os.path.join(BATCH_2_DIR, "patients.csv"), patients_b2, ["patient_id", "name", "date_of_birth", "gender", "city", "insurance_provider", "registration_date"])
-    write_csv(os.path.join(BATCH_2_DIR, "doctors.csv"), doctors_b2, ["doctor_id", "name", "specialty", "department"])
-    write_csv(os.path.join(BATCH_2_DIR, "appointments.csv"), appointments_b2, ["appointment_id", "patient_id", "doctor_id", "appointment_date", "visit_type", "status"])
-    write_csv(os.path.join(BATCH_2_DIR, "lab_results.csv"), lab_results_b2, ["lab_result_id", "patient_id", "appointment_id", "test_type", "result_value", "unit", "normal_range_min", "normal_range_max", "test_date"])
-    write_csv(os.path.join(BATCH_2_DIR, "prescriptions.csv"), prescriptions_b2, ["prescription_id", "patient_id", "doctor_id", "appointment_id", "medication", "dosage", "duration_in_days", "prescription_date"])
+    write_csv(os.path.join(BATCH_2_DIR, "patients.csv"), patients_b2, ["patient_id", "name", "date_of_birth", "gender", "city", "insurance_provider", "registration_date"], rules=PATIENT_RULES, hard_fn=_hard_patient)
+    write_csv(os.path.join(BATCH_2_DIR, "doctors.csv"), doctors_b2, ["doctor_id", "name", "specialty", "department"], rules=DOCTOR_RULES)
+    write_csv(os.path.join(BATCH_2_DIR, "appointments.csv"), appointments_b2, ["appointment_id", "patient_id", "doctor_id", "appointment_date", "visit_type", "status"], rules=APPT_RULES, hard_fn=_hard_appt)
+    write_csv(os.path.join(BATCH_2_DIR, "lab_results.csv"), lab_results_b2, ["lab_result_id", "patient_id", "appointment_id", "test_type", "result_value", "unit", "normal_range_min", "normal_range_max", "test_date"], rules=LAB_RULES, hard_fn=_hard_lab)
+    write_csv(os.path.join(BATCH_2_DIR, "prescriptions.csv"), prescriptions_b2, ["prescription_id", "patient_id", "doctor_id", "appointment_id", "medication", "dosage", "duration_in_days", "prescription_date"], rules=RX_RULES, hard_fn=_hard_rx)
 
     print(f"Batch 2 generated successfully in {BATCH_2_DIR}")
     print(f" - Patients (new & updated CDC): {len(patients_b2)}")
@@ -420,4 +553,12 @@ def generate_datasets():
     print(f" - Prescriptions: {len(prescriptions_b2)}")
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Generate Health360 synthetic batches")
+    ap.add_argument("--patients", type=int, default=N_PATIENTS, help="Batch 1 patient count (default 10000)")
+    ap.add_argument("--clean", action="store_true", help="Do not inject any data defects")
+    ap.add_argument("--hard", action="store_true", help="Also inject defects that make dbt tests fail")
+    a = ap.parse_args()
+    N_PATIENTS = a.patients
+    INJECT_DEFECTS = not a.clean
+    INJECT_HARD_DEFECTS = a.hard and not a.clean
     generate_datasets()

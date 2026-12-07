@@ -1,6 +1,6 @@
 doctor_id,name,specialty,department
-DOC_0032,Dr. Jessica Sharma,Diabetology,Endocrinology
-DOC_0019,Dr. Joseph Reddy,Medical Oncology,Oncology
-DOC_0003,Dr. Thomas Brown,Metabolic Disorders,Endocrinology
-DOC_0046,Dr. Arjun Williams,Transplant Nephrology,Nephrology
-DOC_0033,Dr. Joseph Singh,Epileptology,Neurology
+DOC_0028,Dr. Aditya Miller,family practice,GENERAL MEDICINE
+DOC_0040,Dr. Kabir Johnson,Dermatopathology,Dermatology
+DOC_0050,Dr. Thomas Reddy,Primary Care,General Medicine
+DOC_0044,Dr. Karan Miller,Clinical Neurology,Neurology
+DOC_0003,Dr. Thomas Brown,Stroke Specialist,Neurology

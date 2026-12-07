@@ -76,31 +76,57 @@ def load_data():
         # Fallback to local CSV files generated in data_generation/batch_1
         base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data_generation", "batch_1"))
         
-        df_patients_raw = pd.read_csv(os.path.join(base_dir, "patients.csv"), on_bad_lines='skip')
-        df_doctors_raw = pd.read_csv(os.path.join(base_dir, "doctors.csv"), on_bad_lines='skip')
-        df_appts_raw = pd.read_csv(os.path.join(base_dir, "appointments.csv"), on_bad_lines='skip')
-        df_labs_raw = pd.read_csv(os.path.join(base_dir, "lab_results.csv"), on_bad_lines='skip')
-        df_rx_raw = pd.read_csv(os.path.join(base_dir, "prescriptions.csv"), on_bad_lines='skip')
-        
-        # Enrich local data mimicking dbt transformation logic
+        def _read(name, key):
+            # Read everything as text (like Snowflake RAW), then clean like dbt staging
+            df = pd.read_csv(os.path.join(base_dir, name), dtype=str, keep_default_na=False, on_bad_lines='skip')
+            for c in df.columns:
+                df[c] = df[c].str.strip().replace("", np.nan)
+            return df.dropna(subset=[key]).drop_duplicates(subset=[key], keep="last").reset_index(drop=True)
+
+        def _dt(series, fmt):
+            return pd.to_datetime(series, format=fmt, errors="coerce")
+
+        df_patients_raw = _read("patients.csv", "patient_id")
+        df_doctors_raw = _read("doctors.csv", "doctor_id")
+        df_appts_raw = _read("appointments.csv", "appointment_id")
+        df_labs_raw = _read("lab_results.csv", "lab_result_id")
+        df_rx_raw = _read("prescriptions.csv", "prescription_id")
+
+        for c in ["specialty", "department"]:
+            df_doctors_raw[c] = df_doctors_raw[c].str.title()
+
+        # Appointments: standardize status, parse dates
         df_appts = df_appts_raw.copy()
-        df_appts["appointment_date"] = pd.to_datetime(df_appts["appointment_date"])
+        df_appts["appointment_date"] = _dt(df_appts["appointment_date"], "%Y-%m-%d %H:%M:%S")
+        df_appts["visit_type"] = df_appts["visit_type"].str.title()
+        _st = df_appts["status"].str.lower().str.strip()
+        df_appts["status"] = np.select(
+            [_st.isin(["completed", "complete"]), _st.isin(["no-show", "noshow", "no show"]), _st.isin(["cancelled", "canceled", "cancel"])],
+            ["Completed", "No-show", "Cancelled"], default="Unknown")
         df_appts["is_completed"] = (df_appts["status"] == "Completed").astype(int)
         df_appts["is_no_show"] = (df_appts["status"] == "No-show").astype(int)
         df_appts["is_cancelled"] = (df_appts["status"] == "Cancelled").astype(int)
-        
+
+        # Labs: numeric coercion, unknown when value or range is missing
         df_labs = df_labs_raw.copy()
-        df_labs["test_date"] = pd.to_datetime(df_labs["test_date"])
-        df_labs["normality_flag"] = np.where(df_labs["result_value"] < df_labs["normal_range_min"], "LOW",
-                                     np.where(df_labs["result_value"] > df_labs["normal_range_max"], "HIGH", "NORMAL"))
-        df_labs["is_abnormal"] = (df_labs["normality_flag"] != "NORMAL").astype(int)
-        df_labs["severity_level"] = np.where(df_labs["normality_flag"] == "NORMAL", "NORMAL",
-                                    np.where((df_labs["result_value"] > df_labs["normal_range_max"] * 1.5) | (df_labs["result_value"] < df_labs["normal_range_min"] * 0.6), "CRITICAL",
-                                    np.where((df_labs["result_value"] > df_labs["normal_range_max"] * 1.2) | (df_labs["result_value"] < df_labs["normal_range_min"] * 0.8), "MODERATE", "MILD")))
-        
+        df_labs["test_date"] = _dt(df_labs["test_date"], "%Y-%m-%d %H:%M:%S")
+        for c in ["result_value", "normal_range_min", "normal_range_max"]:
+            df_labs[c] = pd.to_numeric(df_labs[c], errors="coerce")
+        _unk = df_labs[["result_value", "normal_range_min", "normal_range_max"]].isna().any(axis=1)
+        _low = df_labs["result_value"] < df_labs["normal_range_min"]
+        _high = df_labs["result_value"] > df_labs["normal_range_max"]
+        df_labs["normality_flag"] = np.where(_unk, "UNKNOWN", np.where(_low, "LOW", np.where(_high, "HIGH", "NORMAL")))
+        df_labs["is_abnormal"] = df_labs["normality_flag"].isin(["LOW", "HIGH"]).astype(int)
+        _crit = (df_labs["result_value"] > df_labs["normal_range_max"] * 1.5) | (df_labs["result_value"] < df_labs["normal_range_min"] * 0.6)
+        _mod = (df_labs["result_value"] > df_labs["normal_range_max"] * 1.2) | (df_labs["result_value"] < df_labs["normal_range_min"] * 0.8)
+        df_labs["severity_level"] = np.where(_unk, "UNKNOWN", np.where(df_labs["normality_flag"] == "NORMAL", "NORMAL",
+                                    np.where(_crit, "CRITICAL", np.where(_mod, "MODERATE", "MILD"))))
+
+        # Prescriptions
         df_rx = df_rx_raw.copy()
-        df_rx["prescription_date"] = pd.to_datetime(df_rx["prescription_date"])
-        
+        df_rx["prescription_date"] = _dt(df_rx["prescription_date"], "%Y-%m-%d")
+        df_rx["duration_in_days"] = pd.to_numeric(df_rx["duration_in_days"], errors="coerce").fillna(30)
+
         # Doctor Aggs
         doc_stats = df_appts.groupby("doctor_id").agg(
             lifetime_appointments=("appointment_id", "count"),
@@ -112,7 +138,9 @@ def load_data():
         doc_stats["completion_rate_pct"] = (doc_stats["lifetime_completed_appointments"] * 100.0 / doc_stats["lifetime_appointments"]).round(2)
         doc_stats["no_show_rate_pct"] = (doc_stats["lifetime_no_show_appointments"] * 100.0 / doc_stats["lifetime_appointments"]).round(2)
         doc_stats["cancellation_rate_pct"] = (doc_stats["lifetime_cancelled_appointments"] * 100.0 / doc_stats["lifetime_appointments"]).round(2)
-        df_doctors = pd.merge(df_doctors_raw, doc_stats, on="doctor_id", how="left").fillna(0)
+        df_doctors = pd.merge(df_doctors_raw, doc_stats, on="doctor_id", how="left")
+        _num = [c for c in doc_stats.columns if c != "doctor_id"]
+        df_doctors[_num] = df_doctors[_num].fillna(0)
         
         # Patient Aggs
         pat_appts = df_appts.groupby("patient_id").agg(
@@ -130,13 +158,21 @@ def load_data():
         ).reset_index()
         
         df_patients = df_patients_raw.copy()
-        df_patients["date_of_birth"] = pd.to_datetime(df_patients["date_of_birth"])
-        df_patients["age"] = (pd.to_datetime("today") - df_patients["date_of_birth"]).dt.days // 365
-        df_patients = pd.merge(df_patients, pat_appts, on="patient_id", how="left").fillna(0)
-        df_patients = pd.merge(df_patients, pat_labs, on="patient_id", how="left").fillna(0)
-        df_patients = pd.merge(df_patients, pat_rx, on="patient_id", how="left").fillna(0)
-        
-        df_patients["days_since_last_visit"] = (pd.to_datetime("today") - pd.to_datetime(df_patients["last_visit_date"])).dt.days.fillna(999)
+        df_patients["date_of_birth"] = _dt(df_patients["date_of_birth"], "%Y-%m-%d")
+        df_patients["registration_date"] = _dt(df_patients["registration_date"], "%Y-%m-%d")
+        df_patients["age"] = (pd.Timestamp.today() - df_patients["date_of_birth"]).dt.days // 365
+        df_patients.loc[(df_patients["age"] < 0) | (df_patients["age"] > 120), "age"] = np.nan
+        _g = df_patients["gender"].str.lower().str.strip()
+        df_patients["gender"] = np.select([_g.isin(["m", "male"]), _g.isin(["f", "female"])], ["Male", "Female"], default="Other")
+        df_patients["city"] = df_patients["city"].str.title()
+        df_patients["insurance_provider"] = df_patients["insurance_provider"].fillna("Self-Pay / None")
+        df_patients = pd.merge(df_patients, pat_appts, on="patient_id", how="left")
+        df_patients = pd.merge(df_patients, pat_labs, on="patient_id", how="left")
+        df_patients = pd.merge(df_patients, pat_rx, on="patient_id", how="left")
+        _agg = ["total_appointments", "total_completed_visits", "total_no_shows", "total_abnormal_labs", "critical_labs_count", "unique_medications_count"]
+        df_patients[_agg] = df_patients[_agg].fillna(0)
+
+        df_patients["days_since_last_visit"] = (pd.Timestamp.today() - df_patients["last_visit_date"]).dt.days.fillna(999)
         
         # Risk score calculation
         df_patients["risk_score"] = (
@@ -165,10 +201,10 @@ def load_data():
         df_doctors["doctor_name"] = df_doctors["name"]
 
     if "appointment_date" in df_appts.columns:
-        df_appts["appointment_date"] = pd.to_datetime(df_appts["appointment_date"])
+        df_appts["appointment_date"] = pd.to_datetime(df_appts["appointment_date"], errors="coerce")
 
     if "test_date" in df_labs.columns:
-        df_labs["test_date"] = pd.to_datetime(df_labs["test_date"])
+        df_labs["test_date"] = pd.to_datetime(df_labs["test_date"], errors="coerce")
 
     return df_patients, df_doctors, df_appts, df_labs, df_rx, df_summary, is_snowflake
 

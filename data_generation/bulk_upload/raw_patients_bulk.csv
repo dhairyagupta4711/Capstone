@@ -1,0 +1,21 @@
+patient_id,name,date_of_birth,gender,city,insurance_provider,registration_date
+PAT_02001,Ananya Sharma,1992-03-14,Female,Mumbai,HDFC ERGO,2026-12-01
+PAT_02002,Rajesh Kumar,1978-07-22,Male,Delhi,Star Health,2026-12-01
+PAT_02003,Meera Nair,2001-11-05,Female,Chennai,ICICI Lombard,2026-12-01
+PAT_02004,Arjun Mehta,1965-01-30,Male,Pune,Max Bupa,2026-12-02
+PAT_02005,Sneha Iyer,1988-09-17,Female,Bengaluru,Care Health,2026-12-02
+PAT_02006,Vivek Singh,1950-05-09,Male,Jaipur,Bajaj Allianz,2026-12-02
+PAT_02007,Pooja Reddy,2010-02-25,Female,Hyderabad,Tata AIG,2026-12-03
+PAT_02008,Karthik Das,1983-12-11,Male,Kolkata,Self-Pay / None,2026-12-03
+PAT_02009,Nisha Verma,1995-06-28,Other,Ahmedabad,HDFC ERGO,2026-12-03
+PAT_02010,Rohit Gupta,1971-04-03,Male,Chandigarh,Star Health,2026-12-04
+PAT_02011,Divya Menon,1959-08-19,Female,Mumbai,Max Bupa,2026-12-04
+PAT_02012,Aditya Joshi,2004-10-07,Male,Delhi,Care Health,2026-12-04
+PAT_02013,Lakshmi Pillai,1946-03-21,Female,Chennai,Self-Pay / None,2026-12-05
+PAT_02014,Sanjay Patel,1980-01-15,Male,Ahmedabad,ICICI Lombard,2026-12-05
+PAT_02015,Ishita Banerjee,1998-09-02,Female,Kolkata,Tata AIG,2026-12-05
+PAT_02016,Manoj Tiwari,1968-11-26,Male,Jaipur,Bajaj Allianz,2026-12-06
+PAT_02017,Tanvi Kulkarni,1990-05-13,Female,Pune,HDFC ERGO,2026-12-06
+PAT_02018,Harsh Vardhan,1975-02-08,Male,Bengaluru,Star Health,2026-12-06
+PAT_02019,Fatima Khan,1985-07-31,Female,Hyderabad,Max Bupa,2026-12-07
+PAT_02020,Dev Malhotra,2008-12-18,Male,Chandigarh,Care Health,2026-12-07
